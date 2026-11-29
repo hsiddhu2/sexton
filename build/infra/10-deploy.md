@@ -99,7 +99,7 @@ Run every command in **one shell session**, from the repository root, with the c
 export AWS_PROFILE=<profile>
 export AWS_REGION=us-east-1 CDK_DEFAULT_REGION=us-east-1
 ROOT="$(git rev-parse --show-toplevel)"
-WORK="$(mktemp -d)"
+WORK="$(mktemp -d /tmp/sexton-deploy.XXXXXX)"   # directly under /tmp, see "Known behaviour to remember"
 OUT="$WORK/cdk.out"
 aws sts get-caller-identity --query Account --output text   # the Sexton account; do not paste it anywhere
 ```
@@ -259,7 +259,21 @@ DEMO_REPO="https://github.com/hsiddhu2/sexton-demo"
     - Command: `npx tsx "$ROOT/infra/scripts/check-cache-headers.ts" "$DOMAIN"`
     - Pass: exit 0. `/`, `/index.html`, `/demo/scan.json` and `/replay/axios.json` are PASS with `no-cache`, and the hashed script under `/assets/` is PASS with `public, max-age=31536000, immutable`. The `/sexton-cache-check-fallback` and `/assets/sexton-cache-check-missing.js` lines are INFO and do not affect the exit status: record their headers in the deploy report.
 
-The new addresses (spec home-page) need their own numbered check at the next change: the home page, `/cemetery`, `/scan`, the two old-address forwards (`/?replay=axios` and `/?repo=...`), the three pictures and the link preview tags. Until then they are checked by hand, as in Deploy 6 in build/reviews/10-infra.md.
+21. **The site's addresses work** (spec home-page).
+    - Command:
+      ```sh
+      for p in / /cemetery '/scan?repo=hsiddhu2/sexton-demo' '/?replay=axios' '/?repo=hsiddhu2/sexton-demo' \
+        /cemetery.png /replay-axios.png /replay-keyv.png
+      do
+        curl -sS -o /dev/null -w "%{http_code} %{content_type} $p\n" "https://$DOMAIN$p"
+      done
+      ```
+    - Pass: every line is 200. The five pages are `text/html` and the three pictures are `image/png`.
+    - Browser, the home page: open `/`. Pass: the home page renders, with the Overview and Cemetery tabs.
+    - Browser, the cemetery: open `/cemetery`. Pass: the sample cemetery renders the demo scan.
+    - Browser, a scan: open `/scan?repo=hsiddhu2/sexton-demo` with the network panel open. Pass: the page shows a "Scan this repository" button and sends no `/api/` request until the button is pressed (spec home-page 13.5). One press sends exactly one request to `/api/scan`, and the cemetery shows the repository's graves. A scan of the same repository saved in the browser in the last 15 minutes shows again with no request.
+    - Browser, the old addresses: open `/?replay=axios`, then `/?repo=hsiddhu2/sexton-demo`. Pass: the first lands on `/cemetery?replay=axios` and shows the axios replay. The second lands on `/scan?repo=hsiddhu2/sexton-demo`.
+    - Browser, the pictures: open `/cemetery.png`, `/replay-axios.png` and `/replay-keyv.png`. Pass: each shows a picture.
 
 Deploy 3 only: the remediate deploy moved the scan function's CloudFront origin from Origin2 to Origin3 (spec remediate, design decision 13). cdk diff showed two Lambda permissions replaced. Checks 3 and 13 ran right after that deploy to confirm the scan still answered.
 
@@ -289,7 +303,7 @@ Every synth or deploy below writes to `$WORK`, never into the repository.
 | The first `SextonData-dev` create fails | **Stop for HP.** CloudFormation rolls back, but the retained resources stay behind under their fixed names: `sexton-snapshots-dev` and `sexton/github-token-dev`. Termination protection also blocks deleting the `ROLLBACK_COMPLETE` stack. A second deploy then fails with "already exists". Nobody deletes the table or the secret. HP decides how to clear the stack |
 | A later `SextonData-dev` update fails | CloudFormation rolls back to the previous state. Read the cause with `aws cloudformation describe-stack-events --stack-name SextonData-dev --region us-east-1 --max-items 20`, then stop for HP |
 | A `SextonEdge-dev` deploy fails part way | CloudFormation rolls the stack back by itself. Read the cause with `aws cloudformation describe-stack-events --stack-name SextonEdge-dev --region us-east-1 --max-items 20`. Fix it and run steps 2 and 3 again |
-| A deploy succeeds, but the new code is wrong | Redeploy Edge from the last good commit: `cd "$ROOT" && git switch --detach <last-good-sha> && WORK="$(mktemp -d)" && OUT="$WORK/cdk.out" && npm ci && npm run build -w @sexton/engine && VITE_SEXTON_API=/api npm run build -w @sexton/web && cd infra && npx cdk synth --strict -q -o "$OUT"`. Then run the bundle-load loop from step 2. If every line says ok, run `npx cdk deploy SextonEdge-dev -a "$OUT" --require-approval broadening --parameters SextonEdge-dev:AlarmEmail=<email>`. Data does not change. Afterwards, switch back to the branch you started on to leave the detached HEAD |
+| A deploy succeeds, but the new code is wrong | Redeploy Edge from the last good commit: `cd "$ROOT" && git switch --detach <last-good-sha> && WORK="$(mktemp -d /tmp/sexton-deploy.XXXXXX)" && OUT="$WORK/cdk.out" && npm ci && npm run build -w @sexton/engine && VITE_SEXTON_API=/api npm run build -w @sexton/web && cd infra && npx cdk synth --strict -q -o "$OUT"`. Then run the bundle-load loop from step 2. If every line says ok, run `npx cdk deploy SextonEdge-dev -a "$OUT" --require-approval broadening --parameters SextonEdge-dev:AlarmEmail=<email>`. Data does not change. Afterwards, switch back to the branch you started on to leave the detached HEAD |
 | Take the hosted demo down | `cd "$ROOT/infra" && npx cdk destroy SextonEdge-dev -o "$WORK/destroy.out"`. This removes the distribution, the functions, WAF, the schedule and the alarms. The web bucket is retained and private. A later redeploy creates a new bucket, so delete the old one by hand when it is no longer wanted. `SextonData-dev` stays, with termination protection on it and deletion protection plus RETAIN on the snapshots table |
 
 Nobody deletes `sexton-snapshots-dev` or turns off its protection as part of a rollback. Snapshot history cannot be rebuilt. If an item is ever replaced, PITR keeps 35 days to restore from.
@@ -299,6 +313,7 @@ Nobody deletes `sexton-snapshots-dev` or turns off its protection as part of a r
 - CloudFront maps 403 and 404 to `/index.html` with 200 for every path, including `/api/*`. A WAF managed-rule block (403) therefore reaches an API client as HTML with status 200. The web app treats a body that is not JSON as an invalid response. Recorded in docs/threat-model.md.
 - A missing file under `/assets/` also falls back to `/index.html` with 200, on the `/assets/*` behaviour. If CloudFront adds that behaviour's `Cache-Control: immutable` to the fallback, a browser keeps that HTML for a year under the missing name. Smoke check 20 prints the header as INFO (spec fresh-site, Decision 4). It matters only for a tab from an old build asking for a pruned file, or for a rollback to a build whose file names a browser already met that way.
 - Lambda throttling at the reserved concurrency of 10 reaches the viewer as 429 or 502, and the `ScanThrottles` alarm fires.
+- The work folder sits directly under `/tmp`, at the same depth on every deploy. Each function ships a source map, and the map records every source file's path relative to the work folder. A folder at another depth changes those paths. The asset hashes then change, and `cdk diff` shows all three functions changing when no function code changed. On macOS a plain `mktemp -d` lands in a deeper per-user temp folder. That is what deploy 7 saw first.
 
 ## Last dry run
 
