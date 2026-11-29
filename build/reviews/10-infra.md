@@ -474,3 +474,90 @@ What did not go as written:
 2. Check 9 needed two rounds. The burst of 130 got 400 on every request, because WAF counts with a delay. The 429 came on a slower second round, and its last request got 400 again as the window moved on.
 3. Check 18 shows two log entries, not the one the runbook named. The second is the uuid bump from 22 Nov 2026.
 4. The alarm email was not passed. CDK kept the stack's previous `AlarmEmail` value, so nobody typed the address.
+
+## Deploy 7: the hosted site from main at a62c97a, us-east-1, 28 Nov 2026
+
+Run by the runbook, build/infra/10-deploy.md, after HP gave the deploy word for this one deploy. Profile `sandbox`, stage dev. The commit was checked out detached. The account ID and the alarm email are not recorded here.
+
+Commit: `a62c97a5ecc2285f9a2cec66ed6ac96d34096363`, the merge of docs/after-release (PR #24) on top of the merge of docs/deploy-6-record (PR #23). It equalled `origin/main` after a fresh fetch. CI run 46187339634 succeeded on every job: gates on ubuntu-latest and macos-latest, e2e, self-scan and infra.
+
+### Preconditions
+
+All pass:
+
+| Check | Result |
+|---|---|
+| Gates | typecheck, lint and test exit 0. Tests: action 12, api 306, cli 69, engine 1191, mcp 91, web 836, infra 75 |
+| Engine build | exit 0 |
+| Web build with `VITE_SEXTON_API=/api` | exit 0. The bundle check found 16 files clean |
+| `cdk synth --strict` | exit 0, no warnings. 5 resources in Data, 48 in Edge |
+| Bundle load | All 3 handlers print `ok` |
+| CDKToolkit | `CREATE_COMPLETE` |
+| Unreserved concurrency | 977 |
+
+### Diff as deployed
+
+From `cdk diff --method template`, with the work folder under `/tmp`:
+
+- SextonData-dev: "There were no differences".
+- SextonEdge-dev: only the source object key of the web deployment custom resource. The web files changed and nothing else did.
+- No role, policy statement, security setting, WAF rule, table, secret or distribution behaviour changed. No approval was asked for.
+
+### The work folder and the source maps
+
+The first diff of this deploy also showed the code key of `ScanFunction`, `RemediateFunction` and `SnapshotterFunction` changing. No function, engine, infra or lock file changed between 31974bb and a62c97a. Each function's `index.mjs` was byte for byte the one deploy 6 shipped. Only each `index.mjs.map` differed. The map records source paths relative to the work folder, and the runbook's plain `mktemp -d` had put the work folder in the deeper macOS per-user temp folder. Deploy 6 had used a folder directly under `/tmp`. A new synth in a folder directly under `/tmp` gave the same three function asset hashes as deploy 6, and the diff above. That synth is the one deployed. The runbook now creates the work folder directly under `/tmp` with a fixed name pattern, in the environment step and in the rollback row, and explains why under "Known behaviour to remember".
+
+### Stacks
+
+| Stack | Result | Time |
+|---|---|---|
+| SextonData-dev | "no changes" | 2 s |
+| SextonEdge-dev | UPDATE_COMPLETE, finished 20:54:55 UTC | 68 s, of which 47 s in CloudFormation |
+
+`AlarmEmail` was not passed. The stack kept its previous value.
+
+### Smoke checks
+
+CloudFront URL: https://de1giv8lj8sfh.cloudfront.net
+
+| # | Check | Result | Time |
+|---|---|---|---|
+| 1 | The URL serves the site | 200, title "Sexton: find the dependencies that will hurt you" | |
+| 2 | Security headers | HSTS `max-age=63072000`, CSP, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` | |
+| 3 | Cold scan of expressjs/express | 200. Body keys `report`, `policy`, `remediations`, `actions`, `timelines`, `pullRequests` | 8.63 s |
+| 4 | Warm scan | 200 | 4.18 s |
+| 5 | Request ID | `x-sexton-request-id` present | |
+| 6 | Direct function URL | 403 | |
+| 7 | Snapshotter invoke | `{"listed":79,"snapshotted":79,"failed":0,"deferred":0}`, `snap#body-parser` Count 14 | 11 s |
+| 8 | Snapshotter metrics | `SnapshotterFailed`, `SnapshotterDeferred`, `SnapshotterError`, plus `ScanErrors5xx` | |
+| 9 | WAF 429 on a burst | The burst of 130 got 400 on every request. The second round of 30, one every 2 s, got 9 × 400, then 21 × 429 with `{"code":"rate-limited",...}`. Checks 12 to 19 waited 5 minutes after the last 429. A probe then got 400 | |
+| 10 | Correlation ID in logs | 377 of 801 scan log lines carry `correlationId`. The warm scan's `x-amz-cf-id` appears in 8 lines and equals its `x-sexton-request-id` | |
+| 11 | No alarm firing | None in ALARM, after the burst too and at the end. All five alarms OK | |
+| 12 | Express remediations | `2 false true` | |
+| 13 | Evidence commit | `43fca52d28a422c8be48fd489cbd4f2d6152bab6` | |
+| 14 | Demo scan offers pull requests | `{"remediate":true}`. Plans: node-sass migrate proposed, uuid bump proposed, left-pad and request bump with no safe version | |
+| 15 | Remediate node-sass | Pull request #1 was confirmed open first. 200, `{"status":"existing","prUrl":"https://github.com/hsiddhu2/sexton-demo/pull/1"}` | |
+| 16 | The same POST again | 200, `existing`, the same URL | |
+| 17 | Another repository | 422, `"code":"repository-not-allowed"`. Sent twice, to read the status code | |
+| 18 | Demo evidence log | `"available":true` with two entries: node-sass `pull/1` and the uuid bump `pull/2`, both from 22 Nov 2026 | |
+| 19 | No GitHub detail in the logs | 1 api.github.com line, with `"path":""`. The count of demo, token and pull paths is 0 | |
+| 20 | Cache-Control | exit 0. `/`, `/index.html`, `/demo/scan.json` and `/replay/axios.json` PASS with `no-cache`. `/assets/index-BPTE9tdB.js` PASS with `public, max-age=31536000, immutable`. INFO: `/sexton-cache-check-fallback` and `/assets/sexton-cache-check-missing.js` are both 200 with `no-cache` | |
+
+The demo repository's pull requests #1 and #2 were open before and after. None was opened, closed or reopened.
+
+### Live checks
+
+| Check | Result |
+|---|---|
+| Scan box hint at 1440 px | Not cut off. "owner/name", 88 px in a 309 px text area. The long hint needs 347 px, so the short one is shown |
+| Scan box hint at 390 px, in a headless browser | Not cut off. "owner/name", 88 px in a 175 px text area. The page is 390 px wide, with no sideways scroll |
+| "Where it runs", the CLI card | Reads "On npm" |
+| `/cemetery` | The sample cemetery, "1 of 12 dependencies needs you now." |
+| `/cemetery?replay=axios` and `/cemetery?replay=keyv` | "Watch the axios attack unfold" and "Watch the keyv attack unfold" |
+| `/scan?repo=hsiddhu2/sexton-demo` | The "Scan this repository" button, and no `/api/` request |
+| `/?replay=axios` | Lands on `/cemetery?replay=axios` |
+| `/?repo=hsiddhu2/sexton-demo` | Lands on `/scan?repo=hsiddhu2/sexton-demo` |
+| `/cemetery.png`, `/replay-axios.png`, `/replay-keyv.png` | 200 `image/png` |
+| Link preview tags | `og:image` and `twitter:image` point at `/cemetery.png` |
+
+Every page above, the demo data and the replay data answered 200 with `no-cache`.
