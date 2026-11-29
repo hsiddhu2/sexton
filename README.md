@@ -144,7 +144,7 @@ jobs:
       - uses: actions/checkout@<commit SHA>   # pin to a full commit SHA
         with:
           persist-credentials: false
-      - uses: hsiddhu2/sexton/packages/action@<PLACEHOLDER: commit SHA of a Sexton release>
+      - uses: hsiddhu2/sexton/packages/action@02a6f2c94dc40fd0e1e6ac622cc4a9f7d18d3c94 # v0.1.0
 ```
 
 Inputs: `path` (default `.`), `comment` (default `true`), `token` (default the workflow token). On a pull request from a fork the token is read-only, so the comment is skipped with a warning and the check still decides the job. The comment is updated only when `github-actions[bot]` wrote it; with a personal token each run adds a new comment.
