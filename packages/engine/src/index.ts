@@ -23,8 +23,8 @@ export type { OsvSeverityFields } from "./severity.js";
 
 export { CachedFetcher, MemoryCacheStore, cacheKey, DEFAULT_CACHE_TTL_MS } from "./cache.js";
 export type { CacheEntry, CacheStore, CachedFetcherOptions, Clock } from "./cache.js";
-export { createFetchTransport, requestWithRetry, backoffDelay, UpstreamError, RETRY_STATUSES, DEFAULT_MAX_RETRIES, DEFAULT_BASE_DELAY_MS } from "./http.js";
-export type { Transport, TransportRequest, TransportResponse, RetryOptions, Sleep, Random } from "./http.js";
+export { createFetchTransport, requestWithRetry, backoffDelay, isReadRequest, UpstreamError, RETRY_STATUSES, DEFAULT_MAX_RETRIES, DEFAULT_BASE_DELAY_MS, DEFAULT_ANSWER_TIMEOUT_MS, DEFAULT_SILENCE_TIMEOUT_MS } from "./http.js";
+export type { Transport, TransportRequest, ReadRequest, TransportResponse, RetryOptions, FetchTransportOptions, Sleep, Random } from "./http.js";
 export { ENGINE_VERSION, USER_AGENT, REPO_URL } from "./version.js";
 
 export { scorePackages, scoreOne, buildHealth } from "./score.js";

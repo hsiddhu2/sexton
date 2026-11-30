@@ -204,3 +204,91 @@ describe("Feature: remediate, Properties 60, 63, 64 and 65 over any GitHub answe
     );
   }, 300_000);
 });
+
+describe("a write with no answer is sent once and answers unknown (spec request-timeout, 2.8, 2.9)", () => {
+  type WriteKind = "create-ref" | "put-package-json" | "create-pull" | "create-comment";
+  const STEP = { "create-ref": "create-branch", "put-package-json": "put-package-json", "create-pull": "open-pull-request" } as const;
+  const ORDER: readonly WriteKind[] = ["create-ref", "put-package-json", "create-pull", "create-comment"];
+
+  function kindOf(url: string, method: string): WriteKind | null {
+    if (method === "POST" && url.endsWith("/git/refs")) return "create-ref";
+    if (method === "PUT" && url.endsWith("/contents/package.json")) return "put-package-json";
+    if (method === "POST" && url.endsWith("/pulls")) return "create-pull";
+    if (method === "POST" && /\/issues\/\d+\/comments$/.test(url)) return "create-comment";
+    return null;
+  }
+
+  /** The in-memory GitHub, where one write kind throws instead of answering. Counts every write sent. */
+  function throwingAt(kind: WriteKind, error: Error) {
+    const gh = fakeGithub({ owner: OWNER, repo: NAME, commit: SHA, packageJson: PKG, tree: ["package.json", "src/app.scss"] }, noFallback);
+    const writes: WriteKind[] = [];
+    const transport: Transport = (url, request) => {
+      const k = kindOf(url, request.method);
+      if (k !== null) writes.push(k);
+      return k === kind ? Promise.reject(error) : gh.transport(url, request);
+    };
+    const clock = () => new Date("2026-11-22T00:00:00Z");
+    const run = () =>
+      execute(REPO, SHA, ENTRY, {
+        ctx: { transport, clock, cache: new CachedFetcher({ store: new MemoryCacheStore(), clock }), retry: { sleep: () => Promise.resolve() } },
+        token: TOKEN,
+        allow: ALLOW,
+        log: memoryLog(),
+        clock,
+      });
+    return { writes, run };
+  }
+
+  it("a create-pull that throws a connect error is sent once, and the outcome is unknown", async () => {
+    const { writes, run } = throwingAt("create-pull", new TypeError("fetch failed"));
+    expect(await run()).toEqual({ status: "unknown", step: "open-pull-request", reason: REASONS.noAnswer });
+    expect(writes).toEqual(["create-ref", "put-package-json", "create-pull"]);
+  });
+
+  it("Property 3: for any write that throws or times out, it is sent once, no later write is sent, and the outcome is unknown", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.constantFrom<keyof typeof STEP>("create-ref", "put-package-json", "create-pull"),
+        fc.constantFrom(new TypeError("fetch failed"), new Error("request timed out after 10000 ms")),
+        async (kind, error) => {
+          const { writes, run } = throwingAt(kind, error);
+          expect(await run()).toEqual({ status: "unknown", step: STEP[kind], reason: REASONS.noAnswer });
+          expect(writes).toEqual(ORDER.slice(0, ORDER.indexOf(kind) + 1));
+        },
+      ),
+      { numRuns: 100 },
+    );
+  });
+
+  it("a review-site comment that gets no answer is sent once and counts as dropped, the pull request stands", async () => {
+    const { writes, run } = throwingAt("create-comment", new Error("request timed out after 10000 ms"));
+    expect(await run()).toMatchObject({ status: "opened", reviewSites: { posted: 0, dropped: 1 } });
+    expect(writes.filter((k) => k === "create-comment")).toHaveLength(1);
+  });
+
+  it("a create-pull that answers 201 but whose body fails is unknown, not failed", async () => {
+    const gh = fakeGithub({ owner: OWNER, repo: NAME, commit: SHA, packageJson: PKG, tree: ["package.json", "src/app.scss"] }, noFallback);
+    let pulls = 0;
+    const transport: Transport = async (url, request) => {
+      const answer = await gh.transport(url, request);
+      if (kindOf(url, request.method) !== "create-pull") return answer;
+      pulls++;
+      return { status: answer.status, json: () => Promise.reject(new Error("no data for 10000 ms")) };
+    };
+    const clock = () => new Date("2026-11-22T00:00:00Z");
+    const outcome = await execute(REPO, SHA, ENTRY, {
+      ctx: { transport, clock, cache: new CachedFetcher({ store: new MemoryCacheStore(), clock }), retry: { sleep: () => Promise.resolve() } },
+      token: TOKEN,
+      allow: ALLOW,
+      log: memoryLog(),
+      clock,
+    });
+    expect(outcome).toEqual({ status: "unknown", step: "open-pull-request", reason: REASONS.noAnswer });
+    expect(pulls).toBe(1);
+  });
+
+  it("a write that answers with a status keeps today's outcome", async () => {
+    const { run } = setup({ statuses: { "create-pull": 500 } });
+    expect(await run()).toEqual({ status: "failed", step: "open-pull-request", reason: REASONS.stepFailed });
+  });
+});

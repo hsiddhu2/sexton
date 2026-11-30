@@ -1,7 +1,7 @@
 // github-raw client: package.json and package-lock.json from raw.githubusercontent.com. Requirement 2.
 
 import { cacheKey } from "../cache.js";
-import { requestWithRetry, UpstreamError, type TransportRequest } from "../http.js";
+import { requestWithRetry, UpstreamError, type ReadRequest } from "../http.js";
 import { isValidOwner, isValidRepo } from "../intake/url.js";
 import { parsePackageJson } from "../intake/manifest.js";
 import type { RepoRef } from "../types.js";
@@ -37,7 +37,7 @@ const FILE_NAMES: Readonly<Record<ManifestFile, string>> = {
   "package.json": "package.json",
   "package-lock.json": "package-lock.json",
 };
-const REQUEST: TransportRequest = { method: "GET", headers: { Accept: "text/plain" } };
+const REQUEST: ReadRequest = { method: "GET", headers: { Accept: "text/plain" } };
 const NOT_FOUND: CachedManifest = { kind: "not-found" };
 
 /** Builds the one URL shape this client may request. Throws on an invalid reference or Ref (spec hosted-plans, 1.2). */

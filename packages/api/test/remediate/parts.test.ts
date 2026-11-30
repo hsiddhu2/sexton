@@ -154,3 +154,9 @@ describe("review-site links (code review note 4)", () => {
     expect(r?.body).toContain("/src/a%29b%28c.scss#L1)");
   });
 });
+
+describe("outcomeBody for unknown (spec request-timeout, 2.9)", () => {
+  it("carries the status, the step and the fixed reason, as failed does", () => {
+    expect(outcomeBody({ status: "unknown", step: "create-branch", reason: "r" })).toEqual({ status: "unknown", step: "create-branch", reason: "r" });
+  });
+});

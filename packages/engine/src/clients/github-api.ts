@@ -4,7 +4,7 @@
 // Never rejects: every outcome is a value. No failure value carries the token or a response body.
 
 import { cacheKey } from "../cache.js";
-import { requestWithRetry, UpstreamError, type TransportRequest, type TransportResponse } from "../http.js";
+import { requestWithRetry, UpstreamError, type ReadRequest, type TransportResponse } from "../http.js";
 import { isValidOwner, isValidRepo } from "../intake/url.js";
 import type { RepoRef } from "../types.js";
 import { isRecord, type ClientContext } from "./context.js";
@@ -71,7 +71,7 @@ export function treeUrl(repo: Pick<RepoRef, "owner" | "repo">, sha: string): str
   return `${GITHUB_API_ORIGIN}/repos/${repo.owner}/${repo.repo}/git/trees/${sha}?recursive=1`;
 }
 
-function apiRequest(token: string, accept: string): TransportRequest {
+function apiRequest(token: string, accept: string): ReadRequest {
   return {
     method: "GET",
     headers: { Authorization: `Bearer ${token}`, Accept: accept, "X-GitHub-Api-Version": GITHUB_API_VERSION },
@@ -89,7 +89,7 @@ function failureFrom(error: unknown): ApiFailure {
   return fail("network");
 }
 
-async function send(ctx: ClientContext, url: string, request: TransportRequest): Promise<TransportResponse> {
+async function send(ctx: ClientContext, url: string, request: ReadRequest): Promise<TransportResponse> {
   const response = await requestWithRetry(ctx.transport, url, request, ctx.retry ?? {});
   if (response.status !== 200) throw new UpstreamError(url, response.status);
   return response;
