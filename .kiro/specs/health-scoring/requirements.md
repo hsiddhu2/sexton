@@ -218,3 +218,11 @@ New 11.3: IF the deprecated flag is set on the installed version, or the last pu
 New 11.5: IF the last publish date is more than 24 months before the reference time, or one or more advisories of Severity Low or Moderate apply to the installed version, THEN THE Engine SHALL assign Restless. The 12 to 24 month band no longer assigns Restless. When the advisories signal is unavailable, the Dead condition that needs an advisory does not match and age alone gives Restless.
 
 Still in force: criterion 11.2 (rule order, with Possessed first), criterion 11.10 (an earlier last publish never gives a healthier State) and requirement 13 (monotonicity in age) hold under the new rule. The spec's design checks this by cases, and its properties test it.
+
+## Correction, 30 Nov 2026 (spec request-timeout)
+
+Requirement 9 above retried only on 429 and 503. Requests had no time limit and failed connections were not retried. Spec `.kiro/specs/request-timeout` adds to Requirement 9. The original text is left as written.
+
+Added: THE default transport SHALL end a request that has no answer within 15 seconds, or whose body brings no data for 10 seconds. The silence timer restarts each time data arrives, so a body that keeps arriving is not cut off. WHEN a read request throws or times out, in the answer or in the body, THE Engine SHALL retry it under criteria 9.1 to 9.3, and a thrown error, a timeout, a 429 and a 503 SHALL count against the same three retries. WHEN those retries run out, THE Engine SHALL mark the signal unavailable with a plain reason, as criterion 9.4 does for a status. A read request is a GET or a POST marked read-only. A write request SHALL NOT be retried.
+
+This release limits each request. A scan as a whole has no time limit of its own.
