@@ -1,7 +1,7 @@
 // Shared dependencies for signal clients. Requirement 10.3.
 
 import type { CachedFetcher, Clock } from "../cache.js";
-import { requestWithRetry, UpstreamError, type RetryOptions, type Transport, type TransportRequest } from "../http.js";
+import { requestWithRetry, UpstreamError, type RetryOptions, type Transport, type ReadRequest } from "../http.js";
 
 export interface ClientContext {
   readonly transport: Transport;
@@ -11,7 +11,7 @@ export interface ClientContext {
 }
 
 /** Fetches JSON through the cache. Throws on non-success status or non-JSON body so the caller can mark the signal unavailable. */
-export async function cachedJson(ctx: ClientContext, key: string, url: string, request: TransportRequest): Promise<unknown> {
+export async function cachedJson(ctx: ClientContext, key: string, url: string, request: ReadRequest): Promise<unknown> {
   return ctx.cache.get(key, async () => {
     const response = await requestWithRetry(ctx.transport, url, request, ctx.retry ?? {});
     if (response.status < 200 || response.status >= 300) {

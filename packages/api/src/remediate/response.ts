@@ -46,7 +46,8 @@ export function outcomeBody(outcome: RemediateOutcome): Record<string, unknown> 
     case "refused":
       return { status: "refused", reason: outcome.reason };
     case "failed":
-      return { status: "failed", step: outcome.step, reason: outcome.reason };
+    case "unknown":
+      return { status: outcome.status, step: outcome.step, reason: outcome.reason };
   }
 }
 

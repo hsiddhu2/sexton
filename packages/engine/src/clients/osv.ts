@@ -26,6 +26,7 @@ export async function queryVulnIds(ctx: ClientContext, name: string, version: st
     const key = cacheKey(OSV_QUERY_SOURCE, name, pageToken === undefined ? version : `${version}#${pageToken}`);
     const body = await cachedJson(ctx, key, `${OSV_API}/querybatch`, {
       method: "POST",
+      readOnly: true,
       headers: JSON_HEADERS,
       body: JSON.stringify({ queries: [query] }),
     });
@@ -169,7 +170,7 @@ async function runBatch(ctx: ClientContext, name: string, versions: readonly str
       version: versions[q.index],
       ...(q.token === undefined ? {} : { page_token: q.token }),
     }));
-    const response = await requestWithRetry(ctx.transport, url, { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ queries }) }, ctx.retry ?? {});
+    const response = await requestWithRetry(ctx.transport, url, { method: "POST", readOnly: true, headers: JSON_HEADERS, body: JSON.stringify({ queries }) }, ctx.retry ?? {});
     if (response.status < 200 || response.status >= 300) throw new UpstreamError(url, response.status);
     const results = readBatchResults(await response.json(), queries.length);
     const next: { index: number; token: string }[] = [];

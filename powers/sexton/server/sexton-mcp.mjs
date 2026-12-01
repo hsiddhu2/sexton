@@ -17717,9 +17717,14 @@ var REPO_URL = "https://github.com/hsiddhu2/sexton";
 var USER_AGENT = `sexton/${ENGINE_VERSION} (+${REPO_URL})`;
 
 // packages/engine/dist/http.js
+function isReadRequest(request) {
+  return request.method === "GET" || request.method === "POST" && request.readOnly === true;
+}
 var RETRY_STATUSES = /* @__PURE__ */ new Set([429, 503]);
 var DEFAULT_MAX_RETRIES = 3;
 var DEFAULT_BASE_DELAY_MS = 500;
+var DEFAULT_ANSWER_TIMEOUT_MS = 15e3;
+var DEFAULT_SILENCE_TIMEOUT_MS = 1e4;
 var UpstreamError = class extends Error {
   url;
   status;
@@ -17730,54 +17735,95 @@ var UpstreamError = class extends Error {
     this.name = "UpstreamError";
   }
 };
-function createFetchTransport(fetchImpl = fetch) {
+var BODY_FAILURES = /* @__PURE__ */ new WeakSet();
+function bodyFailure(error2) {
+  if (typeof error2 === "object" && error2 !== null)
+    BODY_FAILURES.add(error2);
+  return error2;
+}
+function isBodyFailure(error2) {
+  return typeof error2 === "object" && error2 !== null && BODY_FAILURES.has(error2);
+}
+function unrefTimer(timer) {
+  timer.unref?.();
+}
+function createFetchTransport(fetchImpl = fetch, options = {}) {
+  const answerMs = options.answerTimeoutMs ?? DEFAULT_ANSWER_TIMEOUT_MS;
+  const silenceMs = options.silenceTimeoutMs ?? DEFAULT_SILENCE_TIMEOUT_MS;
   return async (url2, request) => {
+    const controller = new AbortController();
     const init = {
       method: request.method,
-      headers: { ...request.headers, "User-Agent": USER_AGENT }
+      headers: { ...request.headers, "User-Agent": USER_AGENT },
+      signal: controller.signal
     };
     if (request.body !== void 0)
       init.body = request.body;
     if (request.redirect === "manual")
       init.redirect = "manual";
-    const response = await fetchImpl(url2, init);
+    const timer = setTimeout(() => controller.abort(), answerMs);
+    unrefTimer(timer);
+    let response;
+    try {
+      response = await fetchImpl(url2, init);
+    } catch (error2) {
+      if (controller.signal.aborted)
+        throw new Error(`no answer within ${String(answerMs)} ms`, { cause: error2 });
+      throw error2;
+    } finally {
+      clearTimeout(timer);
+    }
+    const reader = () => bodyReader(response, controller, silenceMs);
     return {
       status: response.status,
-      json: () => response.json(),
-      text: (limitBytes) => readLimitedText(response, limitBytes)
+      // Decoded as Response.json() decodes: UTF-8, a leading byte order mark dropped, a parse error is a SyntaxError.
+      json: async () => JSON.parse(new TextDecoder().decode(await readAll(reader(), Number.POSITIVE_INFINITY) ?? new Uint8Array())),
+      text: (limitBytes) => readLimitedText(reader(), limitBytes, response.headers)
     };
   };
 }
-async function cancelQuietly(target) {
-  if (target === null)
-    return;
-  try {
-    await target.cancel();
-  } catch {
-  }
+function bodyReader(response, controller, silenceMs) {
+  const stream = response.body;
+  if (stream === null)
+    return { next: () => Promise.resolve(null), cancel: () => Promise.resolve() };
+  const reader = stream.getReader();
+  return {
+    async next() {
+      let timer;
+      const silence = new Promise((_resolve, reject) => {
+        timer = setTimeout(() => {
+          controller.abort();
+          void reader.cancel().catch(() => void 0);
+          reject(bodyFailure(new Error(`no data for ${String(silenceMs)} ms`)));
+        }, silenceMs);
+        unrefTimer(timer);
+      });
+      try {
+        const { done, value } = await Promise.race([
+          reader.read().catch((error2) => {
+            throw bodyFailure(controller.signal.aborted ? new Error(`no data for ${String(silenceMs)} ms`, { cause: error2 }) : error2);
+          }),
+          silence
+        ]);
+        return done ? null : value;
+      } finally {
+        clearTimeout(timer);
+      }
+    },
+    cancel: () => reader.cancel().catch(() => void 0)
+  };
 }
-async function readLimitedText(response, limitBytes) {
-  const declared = response.headers.get("content-length");
-  if (declared !== null && /^\d+$/.test(declared)) {
-    const length = Number(declared);
-    if (Number.isSafeInteger(length) && length > limitBytes) {
-      await cancelQuietly(response.body);
-      return { ok: false, reason: "too-large" };
-    }
-  }
-  if (response.body === null)
-    return { ok: true, text: "" };
-  const reader = response.body.getReader();
+async function readAll(body2, limitBytes) {
   const chunks = [];
   let total = 0;
   for (; ; ) {
-    const { done, value } = await reader.read();
-    if (done)
+    const value = await body2.next();
+    if (value === null)
       break;
     total += value.byteLength;
     if (total > limitBytes) {
-      await cancelQuietly(reader);
-      return { ok: false, reason: "too-large" };
+      await body2.cancel();
+      return null;
     }
     chunks.push(value);
   }
@@ -17787,6 +17833,20 @@ async function readLimitedText(response, limitBytes) {
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
+  return bytes;
+}
+async function readLimitedText(body2, limitBytes, headers) {
+  const declared = headers.get("content-length");
+  if (declared !== null && /^\d+$/.test(declared)) {
+    const length = Number(declared);
+    if (Number.isSafeInteger(length) && length > limitBytes) {
+      await body2.cancel();
+      return { ok: false, reason: "too-large" };
+    }
+  }
+  const bytes = await readAll(body2, limitBytes);
+  if (bytes === null)
+    return { ok: false, reason: "too-large" };
   try {
     return { ok: true, text: new TextDecoder("utf-8", { fatal: true }).decode(bytes) };
   } catch {
@@ -17802,15 +17862,55 @@ async function requestWithRetry(transport, url2, request, options = {}) {
   const random = options.random ?? Math.random;
   const maxRetries = options.maxRetries ?? DEFAULT_MAX_RETRIES;
   const baseDelayMs = options.baseDelayMs ?? DEFAULT_BASE_DELAY_MS;
-  let response = await transport(url2, request);
-  for (let attempt = 0; attempt < maxRetries && RETRY_STATUSES.has(response.status); attempt++) {
-    await sleep2(backoffDelay(attempt, random, baseDelayMs));
-    response = await transport(url2, request);
-  }
-  if (RETRY_STATUSES.has(response.status)) {
-    throw new UpstreamError(url2, response.status);
-  }
-  return response;
+  const retryThrown = isReadRequest(request);
+  let retries = 0;
+  const send = async () => {
+    try {
+      return { ok: true, response: await transport(url2, request) };
+    } catch (error2) {
+      return { ok: false, error: error2 };
+    }
+  };
+  const retryable = (a) => a.ok ? RETRY_STATUSES.has(a.response.status) : retryThrown;
+  const backOff = async () => {
+    await sleep2(backoffDelay(retries, random, baseDelayMs));
+    retries++;
+  };
+  const answer = async (first2) => {
+    let last = first2;
+    while (retries < maxRetries && retryable(last)) {
+      await backOff();
+      last = await send();
+    }
+    if (!last.ok)
+      throw last.error;
+    if (RETRY_STATUSES.has(last.response.status))
+      throw new UpstreamError(url2, last.response.status);
+    return last.response;
+  };
+  const readBody = async (start, read2) => {
+    let current = start;
+    for (; ; ) {
+      try {
+        return await read2(current);
+      } catch (error2) {
+        if (!retryThrown || !isBodyFailure(error2) || retries >= maxRetries)
+          throw error2;
+        await backOff();
+        const next = await answer(await send());
+        if (next.status !== start.status)
+          throw error2;
+        current = next;
+      }
+    }
+  };
+  const first = await answer(await send());
+  const readText = (r, limitBytes) => r.text === void 0 ? Promise.reject(new Error("transport cannot read text")) : r.text(limitBytes);
+  return {
+    status: first.status,
+    json: () => readBody(first, (r) => r.json()),
+    ...first.text !== void 0 ? { text: (limitBytes) => readBody(first, (r) => readText(r, limitBytes)) } : {}
+  };
 }
 function defaultSleep(ms) {
   return new Promise((resolve2) => setTimeout(resolve2, ms));
@@ -18149,6 +18249,7 @@ async function queryVulnIds(ctx, name, version2) {
     const key = cacheKey(OSV_QUERY_SOURCE, name, pageToken === void 0 ? version2 : `${version2}#${pageToken}`);
     const body2 = await cachedJson(ctx, key, `${OSV_API}/querybatch`, {
       method: "POST",
+      readOnly: true,
       headers: JSON_HEADERS,
       body: JSON.stringify({ queries: [query] })
     });
@@ -18270,7 +18371,7 @@ async function runBatch(ctx, name, versions) {
       version: versions[q.index],
       ...q.token === void 0 ? {} : { page_token: q.token }
     }));
-    const response = await requestWithRetry(ctx.transport, url2, { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ queries }) }, ctx.retry ?? {});
+    const response = await requestWithRetry(ctx.transport, url2, { method: "POST", readOnly: true, headers: JSON_HEADERS, body: JSON.stringify({ queries }) }, ctx.retry ?? {});
     if (response.status < 200 || response.status >= 300)
       throw new UpstreamError(url2, response.status);
     const results = readBatchResults(await response.json(), queries.length);

@@ -3,7 +3,7 @@
 // at the commit without a token. The recipe runner still wraps it with capFileSource and the default Caps.
 
 import { cacheKey } from "../cache.js";
-import { requestWithRetry, type TransportRequest } from "../http.js";
+import { requestWithRetry, type ReadRequest } from "../http.js";
 import { isValidOwner, isValidRepo } from "../intake/url.js";
 import { MAX_FILE_BYTES } from "../remediation/capped-source.js";
 import { isSafePath } from "../remediation/safe-path.js";
@@ -22,7 +22,7 @@ export interface GithubFileSourceOptions {
   readonly budgetMs?: number;
 }
 
-const REQUEST: TransportRequest = { method: "GET", headers: { Accept: "text/plain" } };
+const REQUEST: ReadRequest = { method: "GET", headers: { Accept: "text/plain" } };
 
 type CachedFile = { readonly kind: "found"; readonly text: string } | { readonly kind: "absent" };
 const ABSENT: CachedFile = { kind: "absent" };

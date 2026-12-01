@@ -7,6 +7,7 @@
 import {
   applyPackageJsonEdits,
   isCommitSha,
+  isReadRequest,
   isValidBranchName,
   listTree,
   MAX_MANIFEST_BYTES,
@@ -40,7 +41,9 @@ export type RemediateOutcome =
     }
   | { readonly status: "existing"; readonly prUrl: string }
   | { readonly status: "refused"; readonly reason: string }
-  | { readonly status: "failed"; readonly step: Step; readonly reason: string };
+  | { readonly status: "failed"; readonly step: Step; readonly reason: string }
+  /** A write got no answer, so GitHub may have applied it (spec request-timeout, 2.9). */
+  | { readonly status: "unknown"; readonly step: Step; readonly reason: string };
 
 export const REASONS = {
   noToken: "GitHub token unavailable",
@@ -52,6 +55,7 @@ export const REASONS = {
   tooSlow: "the scan took too long, try again",
   noChange: "the change is already in package.json",
   stepFailed: "a GitHub request failed at this step",
+  noAnswer: "GitHub did not answer, the change may have been made, check the repository",
 } as const;
 
 export interface ExecutorDeps {
@@ -80,6 +84,9 @@ class StepError extends Error {
   }
 }
 
+/** A write that was sent and threw or timed out: it may have been applied. */
+class NoAnswerError extends StepError {}
+
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
@@ -97,21 +104,27 @@ export async function execute(repo: RepoRef, commit: string, entry: RemediationE
   if (entry.status !== "proposed" || intent === undefined || !isSextonBranch(intent.branch)) return { status: "refused", reason: REASONS.notProposed };
   if (!isCommitSha(commit)) return { status: "refused", reason: REASONS.headUnknown };
 
-  // Reads may retry on 429 and 503; writes are sent once, so nothing is created twice.
+  // Reads may retry on 429, 503, a thrown error or a timeout. Writes are sent once, so nothing is created twice.
   const read = async (request: WriteRequest, step: Step): Promise<TransportResponse> => {
     try {
       const built = buildWriteRequest(repo, deps.allow, deps.token, request);
+      if (!isReadRequest(built.request)) throw new StepError(step);
       return await requestWithRetry(deps.ctx.transport, built.url, built.request, deps.ctx.retry ?? {});
     } catch {
       throw new StepError(step);
     }
   };
   const write = async (request: WriteRequest, step: Step): Promise<TransportResponse> => {
+    let built: ReturnType<typeof buildWriteRequest>;
     try {
-      const built = buildWriteRequest(repo, deps.allow, deps.token, request);
-      return await deps.ctx.transport(built.url, built.request);
+      built = buildWriteRequest(repo, deps.allow, deps.token, request);
     } catch {
       throw new StepError(step);
+    }
+    try {
+      return await deps.ctx.transport(built.url, built.request);
+    } catch {
+      throw new NoAnswerError(step);
     }
   };
 
@@ -196,7 +209,13 @@ export async function execute(repo: RepoRef, commit: string, entry: RemediationE
     step = "open-pull-request";
     const pull = await write({ kind: "create-pull", branch: intent.branch, base: defaultBranch, title: intent.title, body: intent.body }, step);
     if (pull.status !== 201) throw new StepError(step);
-    const pullBody = await body(pull, step);
+    // The pull request exists once GitHub answers 201, so a body that cannot be read leaves the outcome unknown.
+    let pullBody: unknown;
+    try {
+      pullBody = await pull.json();
+    } catch {
+      throw new NoAnswerError(step);
+    }
     const number = isRecord(pullBody) ? pullBody["number"] : undefined;
     const prUrl = isRecord(pullBody) ? pullBody["html_url"] : undefined;
     if (typeof number !== "number" || !Number.isSafeInteger(number) || number <= 0 || !isPullUrl(repo, prUrl)) throw new StepError(step);
@@ -234,6 +253,7 @@ export async function execute(repo: RepoRef, commit: string, entry: RemediationE
       .catch(() => ({ ok: false }) as const);
     return { status: "opened", prUrl, logged: appended.ok, ...(reviewSites !== undefined ? { reviewSites } : {}) };
   } catch (error) {
+    if (error instanceof NoAnswerError) return { status: "unknown", step: error.step, reason: REASONS.noAnswer };
     return { status: "failed", step: error instanceof StepError ? error.step : step, reason: REASONS.stepFailed };
   }
 }

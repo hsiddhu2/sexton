@@ -7,13 +7,14 @@ export const PR_PREFIX = "https://github.com/hsiddhu2/sexton-demo/pull/";
 
 export type RemediateView =
   | { readonly status: "opened" | "existing"; readonly prUrl: string | null; readonly text: string }
-  | { readonly status: "refused" | "failed"; readonly prUrl: null; readonly text: string };
+  | { readonly status: "refused" | "failed" | "unknown"; readonly prUrl: null; readonly text: string };
 
 export const OUTCOME_TEXT = {
   opened: "Pull request opened.",
   existing: "A pull request for this package is already open.",
   refused: "No pull request was opened.",
   failed: "The pull request could not be opened.",
+  unknown: "It is not known whether the pull request was opened.",
 } as const;
 
 export function hasPrPrefix(url: unknown): url is string {
@@ -56,7 +57,8 @@ export async function requestRemediation(fetchFn: typeof fetch, apiBase: string,
       case "refused":
         return { status: "refused", prUrl: null, text: `${OUTCOME_TEXT.refused}${reason}` };
       case "failed":
-        return { status: "failed", prUrl: null, text: `${OUTCOME_TEXT.failed}${reason}` };
+      case "unknown":
+        return { status: r["status"], prUrl: null, text: `${OUTCOME_TEXT[r["status"]]}${reason}` };
       default:
         return FAILED;
     }

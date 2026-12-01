@@ -4,7 +4,7 @@
 // found and 404 cached for the cache TTL, every other outcome not cached.
 
 import { cacheKey } from "../cache.js";
-import { requestWithRetry, UpstreamError, type TransportRequest } from "../http.js";
+import { requestWithRetry, UpstreamError, type ReadRequest } from "../http.js";
 import { isValidOwner, isValidRepo } from "../intake/url.js";
 import type { RepoRef } from "../types.js";
 import type { ClientContext } from "./context.js";
@@ -17,7 +17,7 @@ export const MAX_POLICY_BYTES = 256 * 1024;
 export type PolicyText = { readonly kind: "found"; readonly text: string } | { readonly kind: "absent" } | { readonly kind: "failed" };
 type CachedPolicy = { readonly kind: "found"; readonly text: string } | { readonly kind: "absent" };
 
-const REQUEST: TransportRequest = { method: "GET", headers: { Accept: "text/plain" } };
+const REQUEST: ReadRequest = { method: "GET", headers: { Accept: "text/plain" } };
 
 /** Re-checks the reference and the Ref. Throws for an invalid one, so no request is ever built from it. */
 export function policyUrl(repo: Pick<RepoRef, "owner" | "repo">, ref: string = HEAD_REF): string {

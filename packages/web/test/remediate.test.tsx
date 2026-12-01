@@ -65,6 +65,14 @@ describe("requestRemediation (9.3)", () => {
     expect(view.status).toBe(status);
     if (status === "existing") expect(view.prUrl).toBeNull();
   });
+
+  it("shows an unknown outcome as unknown, never as failed (spec request-timeout, 2.9)", async () => {
+    const reason = "GitHub did not answer, the change may have been made, check the repository";
+    const response = jsonResponse(200, { status: "unknown", step: "open-pull-request", reason });
+    const view = await requestRemediation((() => Promise.resolve(response)) as unknown as typeof fetch, API, "r", "p");
+    expect(view).toEqual({ status: "unknown", prUrl: null, text: `${OUTCOME_TEXT.unknown} ${reason}` });
+    expect(view.text).not.toContain(OUTCOME_TEXT.failed);
+  });
 });
 
 describe("Drawer button (9.2 to 9.4)", () => {

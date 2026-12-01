@@ -19,6 +19,7 @@ Sexton is a product with a long road. Release 0.1 is the Kiroween 2026 slice. Ev
 - Private repositories through a GitHub App
 - Two more migration recipes
 - Workspace scanning in the CLI
+- A time budget for the whole scan that every request fits inside
 - CLI published to npm
 
 ## 0.3

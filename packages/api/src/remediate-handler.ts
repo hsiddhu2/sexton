@@ -78,7 +78,7 @@ export function createRemediateHandler(deps: RemediateHandlerDeps): RemediateHan
           status: 200,
           outcome: outcome.status,
           bodyHash: request.bodyHash,
-          ...(outcome.status === "failed" ? { step: outcome.step } : {}),
+          ...(outcome.status === "failed" || outcome.status === "unknown" ? { step: outcome.step } : {}),
           ...(outcome.status === "opened" ? { logged: outcome.logged, posted: outcome.reviewSites?.posted ?? 0, dropped: outcome.reviewSites?.dropped ?? 0 } : {}),
         });
         return outcomeResponse(outcome, requestId);
