@@ -1,4 +1,4 @@
-# private research and filings never leave this machine
+# kept local
 private/
 # dependencies and build
 node_modules/

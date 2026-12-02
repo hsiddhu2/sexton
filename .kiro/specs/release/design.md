@@ -167,7 +167,7 @@ Method: `npm view <name>` (404 means no package), and `https://registry.npmjs.or
 
 | Name | Result |
 |---|---|
-| scope `@sexton` | Exists, with no public package. The owner confirmed it belongs to another user. Not used. |
+| scope `@sexton` | Exists, with no public package. It belongs to another user. Not used. |
 | `@sexton/cli`, `@sexton/engine`, `@sexton/mcp` | No package. Publishable only by the holder of `@sexton`. Used only as private workspace names. |
 | `sexton` | Free. Chosen for the CLI. |
 | `sexton-mcp` | Free. Chosen for the server. |

@@ -271,7 +271,7 @@ export type EvidenceVerifyResult = { ok: true } | { ok: false; reason: "malforme
 
 Fixtures:
 
-- `test/fixtures/cyclonedx/`: the three schema files and their README, copied from the assets the owner supplied. Tests only.
+- `test/fixtures/cyclonedx/`: the three schema files and their README, copied from the supplied assets. Tests only.
 - `test/fixtures/packages/semver/`: recorded with `node scripts/record-fixtures.mjs --package semver`.
 - `test/fixtures/evidence/expected-pack.json`, `expected-report.md` and `README.md` (companion notes): the fixture scan of the eleven packages at `NOW`, intake rows `^installed` in dependencies except where the notes say, default policy, no remediations, log `null`, commit `null`.
 

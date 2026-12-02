@@ -1,6 +1,6 @@
 # Expected remediation plans, checked by hand
 
-Recorded on 21 Nov 2026 with `node scripts/record-fixtures.mjs --remediation`. Installed versions come from `test/fixtures/packages.json`. Each package is planned as kind `bump` with declared range `^{installed}` and origin `dependencies`. A candidate passes only when it is not deprecated, has advisory data, and every advisory is Low (HP decision 8). Candidates are releases above the installed version, in-range first, then out-of-range, ascending, at most 20 (HP decisions 1 to 3).
+Recorded on 21 Nov 2026 with `node scripts/record-fixtures.mjs --remediation`. Installed versions come from `test/fixtures/packages.json`. Each package is planned as kind `bump` with declared range `^{installed}` and origin `dependencies`. A candidate passes only when it is not deprecated, has advisory data, and every advisory is Low (settled decision 8). Candidates are releases above the installed version, in-range first, then out-of-range, ascending, at most 20 (settled decisions 1 to 3).
 
 ## request 2.88.2: no safe version, 0 candidates
 

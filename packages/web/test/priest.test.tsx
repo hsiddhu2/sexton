@@ -71,7 +71,7 @@ describe("the Priest's path (requirement 10.1)", () => {
   });
 });
 
-describe("the Priest's size (the owner's fix of 25 Nov)", () => {
+describe("the Priest's size (the fix of 25 Nov)", () => {
   it("draws him PRIEST_H tall: at least half of every stone's height, and at least 48 px in every row at 1440 by 900", () => {
     for (const phase of [null, 0, 0.2, 0.5, 1]) {
       const ctx = new BoundsContext();

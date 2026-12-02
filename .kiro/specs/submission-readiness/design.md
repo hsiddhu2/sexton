@@ -101,7 +101,7 @@ Then one line on what Sexton adds: dated snapshots of maintainers and provenance
 - packages/web/test/readme.test.ts: its heading list gains "Limits" and "Pre-existing code", and its replay-link assertions take the absolute hosted links. Lane 1 also edits that list for "Try it in two minutes"; the merge of main keeps both.
 - Problem, What Sexton does, state table, signals: corrected as above; the state table is checked against `evaluateState` rule order in packages/engine/src/state.ts.
 - Status labels: each stale label from the table above, corrected, and listed under "Checks".
-- The hosted site: README describes main. One sentence says the hosted site is deployed by hand and can lag main, with the date of its last deploy. The owner updates that date after deploy 4.
+- The hosted site: README describes main. One sentence says the hosted site is deployed by hand and can lag main, with the date of its last deploy. That date is updated after deploy 4.
 - New section "Limits", short sentences:
   - Sexton sees what the npm registry, OSV, deps.dev and GitHub publish. It does not run or read the package code, so a compromise that leaves no trace in that data is not seen.
   - It scores direct dependencies only; transitive packages count toward reach but get no state.
@@ -143,7 +143,7 @@ Every control name is checked against packages/web/src and the e2e tests; every 
 - history-signals Glossary: "… while at least one Published version earlier in the Version order has provenance presence true in the most recent Snapshot."
 - sexton.policy.yml: `states: [Possessed, Dead, Haunted]` with a comment on why. test/policy/self-policy.test.ts asserts the three states. `npm run scan:self` is run (network) and its result recorded.
 - build/reviews/05-remediation.md:3: "Verdict rules from the project review rules: …".
-- Task Dependency Graph: the owner's decision at go, applied to all 22 tasks.md files the same way.
+- Task Dependency Graph: the decision at go, applied to all 22 tasks.md files the same way.
 
 ### CI job
 
@@ -187,7 +187,7 @@ No data model changes. The evidence summary and the pull request body show "unkn
 ## Error Handling
 
 - A claim that cannot be checked against code or a source is not written. The sentence is cut instead, and the cut recorded.
-- A link that does not resolve is fixed or removed. A link that resolves only for a signed-in GitHub user (the repository while it is private) is checked again by the owner after 2 December 2026, and listed for the owner.
+- A link that does not resolve is fixed or removed. A link that resolves only for a signed-in GitHub user (the repository while it is private) is listed and checked again by hand after 2 December 2026.
 - If `npm run scan:self` fails with Haunted forbidden, the advisory is recorded, the dependency is moved to a fixed version if one exists without a new dependency, or Haunted is left out and the reason written here.
 - If the `e2e` job fails on Ubuntu for a reason inside packages/web/e2e or packages/web/src, the finding is listed for lane 1; this spec does not edit those paths.
 
@@ -198,12 +198,12 @@ No data model changes. The evidence summary and the pull request body show "unkn
 3. **The README describes main.** The hosted site lags main between deploys; one dated sentence says so.
 4. **"Pre-existing code" lists files and packages**, not who or what wrote the code.
 5. **docs/requirements.md takes 0.9** for the section 2 rewrite, renumbered if another lane merges first.
-6. **Missing publisher word is "unknown"**, the word the state reason already uses (owner decision of 25 November 2026 in new-signals). This reverses new-signals Decision 21, which chose "no name" so a missing name could not be read as a publisher called "unknown". That risk is small: in the summary and the pull request row a real name sits in a code span and the word does not. A status-unknown summary will read `unknown: unknown (token) to …`, which is accepted.
+6. **Missing publisher word is "unknown"**, the word the state reason already uses (decided 25 November 2026 in new-signals). This reverses new-signals Decision 21, which chose "no name" so a missing name could not be read as a publisher called "unknown". That risk is small: in the summary and the pull request row a real name sits in a code span and the word does not. A status-unknown summary will read `unknown: unknown (token) to …`, which is accepted.
 7. **isValidOwner rejects `orgs`** rather than `parseRepoUrl` accepting it: GitHub reserves the name, so no account has it.
 8. **The recorder imports from the built engine.** It is run by hand with network, after a build.
 9. **Haunted is forbidden** in Sexton's own policy, and the rule name changes to match: a High or Critical advisory in a dependency of Sexton should fail its own CI. The self-scan of 17 November 2026 rated vitest 2.1.8 Haunted with two Critical advisories, and the policy let it pass (build/reviews/03-policy.md:18 and :26). If `npm run scan:self` fails with Haunted and no fixed version exists without a new dependency, Haunted is left out and the reason recorded here (Requirement 5.6).
-10. **Task Dependency Graph: owner decision at go**, applied to the 22 tasks.md files on main a01fcce and this one; specs merged in later from other lanes are theirs. Recommended: remove the section from the nine files. Every task in them is done, the order and the requirement IDs are in the task list itself, and writing a graph by hand for the other thirteen would describe an analysis that was never run. The other choice is to keep the nine and add one to each of the thirteen, derived from the task order.
-11. **Private-path mentions in finished spec text are reworded** (the review-record part is replaced by owner decision 4) to plain words. The guards in .gitignore, the security hook and the eslint ignore list stay. Dated review records in build/reviews are left as written, apart from 05-remediation.md:3, which the instructions name. Any other finding there is listed for lane 3, which owns build/reviews.
+10. **Task Dependency Graph: decided at go**, applied to the 22 tasks.md files on main a01fcce and this one; specs merged in later from other lanes are theirs. Recommended: remove the section from the nine files. Every task in them is done, the order and the requirement IDs are in the task list itself, and writing a graph by hand for the other thirteen would describe an analysis that was never run. The other choice is to keep the nine and add one to each of the thirteen, derived from the task order.
+11. **Private-path mentions in finished spec text are reworded** (the review-record part is replaced by decision 4 at go) to plain words. The guards in .gitignore, the security hook and the eslint ignore list stay. Dated review records in build/reviews are left as written, apart from 05-remediation.md:3, which the instructions name. Any other finding there is listed for lane 3, which owns build/reviews.
 12. **No engine version bump.** No signal, field or rule changes; the only output change is one word in two text rows, and only for a record with no publisher name.
 
 ## Correctness Properties
@@ -236,7 +236,7 @@ For any publisherChange value in which a publish record has a null publisher, th
 - CI: the `e2e` job's commands run in a clean clone on the Mac before commit; the job itself is proved by the first CI run on push.
 - Gates before every commit, a fresh clone with `npx npm@11 ci` before the work is handed over.
 
-## Owner decisions at go (25 November 2026)
+## Decisions at go (25 November 2026)
 
 1. Task Dependency Graph: the sections in the 22 tasks.md files on main a01fcce stay exactly as they are; none is removed and none added. Nine files have one, thirteen do not, and that difference stays. This replaces Decision 10. The cleanup item is closed with that reason.
 2. The README section is named "Pre-existing code".
@@ -300,14 +300,14 @@ A full search of tracked files (`git grep` for "no API", "no registry", "only da
 - impl.md: two `effect: ask` shell rules at lines 13 to 18, file not edited.
 - `git check-ignore -v self-scan.out` gives `.gitignore:32:self-scan.out`; `git ls-files` lists no such file.
 - `npm run scan:self` with Haunted forbidden: 32 packages, all Alive, the three rules PASS, exit 0.
-- Task Dependency Graph: `git diff main -- '.kiro/specs/*/tasks.md'` touches no graph line (the only match is one unchanged context line), and nine files still have the section. The tasks.md diffs are this spec's own file and the private-path rewording (owner decisions 1 and 4).
+- Task Dependency Graph: `git diff main -- '.kiro/specs/*/tasks.md'` touches no graph line (the only match is one unchanged context line), and nine files still have the section. The tasks.md diffs are this spec's own file and the private-path rewording (decisions 1 and 4 at go).
 
 **Sweep:**
 
 | Kind | Found | Done |
 |---|---|---|
 | Tool or vendor name | Only in the two git hook files then tracked, which reject attribution trailers; "Kiro" throughout, which belongs | Hooks kept at the time. On 25 November 2026, after this spec merged, the git hooks moved to the machine's shared hooks folder and left the repository (chore: keep git hooks local), as the updated project rules require |
-| Private path | 36 mentions in 20 files: 19 spec files, build/reviews/05-remediation.md:3 and build/reviews/10c-remediate.md:36 | All reworded (owner decision 4); each line still says what happened. Guards kept: .gitignore, eslint.config.js, .kiro/hooks/security.json, packages/web/test/lint-config.test.ts. A recorded lodash lockfile holds the npm package named `private`, which is data |
+| Private path | 36 mentions in 20 files: 19 spec files, build/reviews/05-remediation.md:3 and build/reviews/10c-remediate.md:36 | All reworded (decision 4 at go); each line still says what happened. Guards kept: .gitignore, eslint.config.js, .kiro/hooks/security.json, packages/web/test/lint-config.test.ts. A recorded lodash lockfile holds the npm package named `private`, which is data |
 | Machine path | none (a macOS home folder path, the owner's account name) | — |
 | Secret | none; token patterns only in guards and tests | — |
 | TODO, FIXME, XXX | none | — |
@@ -319,7 +319,7 @@ A full search of tracked files (`git grep` for "no API", "no registry", "only da
 
 ## Review notes, build
 
-Whole-branch review on 25 November 2026, before the build commit: not ready, three defects, all fixed. The code changes were found correct (engine 86 files, 1,119 tests; no path outside the lane changed; no graph line changed; fixtures unchanged). (1) README Replay paragraph said the replay buttons are in the header; they are in the footer (App.tsx renders ReplayButtons in footer.night-footer): fixed. (2) docs/JUDGES.md told judges to press "Replay an attack", which is a group label, not a button: now "In the 'Replay an attack' group in the footer, press …". (3) This spec's own files named private paths: reworded like the others; the generic mention of the guard folder in Requirement 6.1 and Decision 11 stays. Notes acted on: docs/requirements.md now says Sexton reads the publisher of the installed and the earlier version, not of each version; the recorder design line no longer lists `encodePackageName`; the first-pass and final private-path counts are labelled; Decision 11 points to owner decision 4. Notes left: Property 3's summary check is trivially met for status "unknown" but meaningful for "changed" and "same"; "subagent" in older review and spec text names no tool and is listed for lane 3; "opens the fix" in the problem statement is a product statement, and the Remediation bullet says opening a pull request is limited to the demo repository.
+Whole-branch review on 25 November 2026, before the build commit: not ready, three defects, all fixed. The code changes were found correct (engine 86 files, 1,119 tests; no path outside the lane changed; no graph line changed; fixtures unchanged). (1) README Replay paragraph said the replay buttons are in the header; they are in the footer (App.tsx renders ReplayButtons in footer.night-footer): fixed. (2) docs/JUDGES.md told judges to press "Replay an attack", which is a group label, not a button: now "In the 'Replay an attack' group in the footer, press …". (3) This spec's own files named private paths: reworded like the others; the generic mention of the guard folder in Requirement 6.1 and Decision 11 stays. Notes acted on: docs/requirements.md now says Sexton reads the publisher of the installed and the earlier version, not of each version; the recorder design line no longer lists `encodePackageName`; the first-pass and final private-path counts are labelled; Decision 11 points to decision 4 at go. Notes left: Property 3's summary check is trivially met for status "unknown" but meaningful for "changed" and "same"; "subagent" in older review and spec text names no tool and is listed for lane 3; "opens the fix" in the problem statement is a product statement, and the Remediation bullet says opening a pull request is limited to the demo repository.
 
 ## Decisions made during implementation
 

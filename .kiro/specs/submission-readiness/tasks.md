@@ -64,7 +64,7 @@ Gets the repository ready for judges on 2 December 2026: two claims corrected, t
   - [x] 5.3 Haunted and the matching rule name in sexton.policy.yml, the self-policy test, and `npm run scan:self` with its result recorded, or the documented reason to leave it out
     - _Requirements: 5.6_
 
-  - [x] 5.4 Close the Task Dependency Graph item: the 22 tasks.md files keep their graph sections exactly as they are, none removed and none added (owner decision at go); confirm with a diff against main
+  - [x] 5.4 Close the Task Dependency Graph item: the 22 tasks.md files keep their graph sections exactly as they are, none removed and none added (decided at go); confirm with a diff against main
     - _Requirements: 5.7_
 
 - [x] 6. Sweep
@@ -79,7 +79,7 @@ Gets the repository ready for judges on 2 December 2026: two claims corrected, t
 
 - [x] 8. Licence and About
   - Notes: LICENSE matches the Apache text, every licence field is Apache-2.0, the vendored schemas added to CREDITS.md, .kiro tracked and not ignored.
-  - Compare LICENSE with the Apache License 2.0 text; check NOTICE, every package.json licence field, CREDITS.md against the font files and the vendored schemas, and that /.kiro is tracked and not ignored. List what the owner sets by hand on GitHub.
+  - Compare LICENSE with the Apache License 2.0 text; check NOTICE, every package.json licence field, CREDITS.md against the font files and the vendored schemas, and that /.kiro is tracked and not ignored. List what must be set by hand on GitHub.
   - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5_
 
 - [x] 9. Final checks

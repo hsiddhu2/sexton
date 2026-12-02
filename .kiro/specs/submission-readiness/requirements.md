@@ -90,7 +90,7 @@ It does not change packages/web/src, packages/web/e2e, the pictures in docs, the
 4. THE function `mapWithConcurrency` and the constant `PACKAGE_CONCURRENCY` SHALL live in packages/engine/src/util/concurrency.ts, every import SHALL point there, and the public exports of `@sexton/engine` SHALL be unchanged.
 5. THE fixture recorder SHALL take the npm packument, attestations and deps.dev URLs from the engine's URL builders (`packumentUrl`, `attestationsUrl`, `dependenciesUrl`) and SHALL NOT define its own copies.
 6. THE policy file sexton.policy.yml SHALL forbid the state Haunted in its `forbid_state` rule, with the rule name updated to match, WHEN `npm run scan:self` passes with it. IF it does not pass and no fixed version is available without a new dependency, THEN THE spec SHALL leave Haunted out and SHALL record the advisory and the reason in design.md.
-7. THE 22 tasks.md files in .kiro/specs on main a01fcce SHALL keep their "Task Dependency Graph" sections exactly as they are, with none removed, changed or added, as the owner decided at go on 25 November 2026, and design.md SHALL close the cleanup item with that reason.
+7. THE 22 tasks.md files in .kiro/specs on main a01fcce SHALL keep their "Task Dependency Graph" sections exactly as they are, with none removed, changed or added, as decided at go on 25 November 2026, and design.md SHALL close the cleanup item with that reason.
 8. THE function `isValidOwner` SHALL reject the reserved name `orgs`, as `parseRepoUrl` does, so that FOR ANY owner string that holds no `/` and ANY repository string that `isValidRepo` accepts, `isValidOwner(owner)` is true if and only if `parseRepoUrl("https://github.com/" + owner + "/" + repo).ok` is true (agreement).
 9. THE third line of build/reviews/05-remediation.md SHALL say "the project review rules" in place of the earlier wording.
 10. WHERE a publish record has no publisher name, THE state reason, the evidence summary and the pull request body row SHALL all show the word "unknown".
@@ -129,7 +129,7 @@ It does not change packages/web/src, packages/web/e2e, the pictures in docs, the
 2. THE spec SHALL check that every `license` field in the root and workspace package.json files says Apache-2.0, and SHALL fix any that does not.
 3. CREDITS.md SHALL list every font file under packages/web/public/fonts and every vendored third-party file, with its source and licence.
 4. THE spec SHALL check that /.kiro is tracked and that no .gitignore line ignores it.
-5. THE spec SHALL list for the owner what must be set by hand on GitHub: at least the About description, the website link, the topics, the visibility change on 2 December 2026, and whether GitHub detects the licence.
+5. THE spec SHALL list what must be set by hand on GitHub: at least the About description, the website link, the topics, the visibility change on 2 December 2026, and whether GitHub detects the licence.
 
 ### Requirement 9: Process
 

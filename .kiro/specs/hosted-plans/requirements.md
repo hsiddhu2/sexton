@@ -124,7 +124,7 @@ It writes nothing to GitHub. `POST /api/remediate`, the executor, the remediatio
 1. THE scan role SHALL gain one statement allowing `secretsmanager:GetSecretValue` on the GitHub token secret's ARN only.
 2. THE scan function SHALL gain the environment variable `GITHUB_TOKEN_SECRET_ARN` set to that ARN.
 3. THE snapshotter role SHALL have no Secrets Manager statement and the snapshotter function no `GITHUB_TOKEN_SECRET_ARN`.
-4. THE GithubTokenSecret resource SHALL NOT change; an output or export of its ARN MAY be added. WHEN cdk diff shows any change to the resource, THE work SHALL stop and the change SHALL be written under Waiting on HP.
+4. THE GithubTokenSecret resource SHALL NOT change; an output or export of its ARN MAY be added. WHEN cdk diff shows any change to the resource, THE work SHALL stop and the change SHALL be written under Waiting for a decision.
 5. THE cdk-nag reason for the secret SHALL be updated; no IAM statement SHALL use a wildcard.
 6. THE `.gitignore` file SHALL track `build/infra/`.
 7. THIS requirement supersedes infra Requirement 9.6 ("no role reads the secret") for the scan role only; the infra tests that asserted it change with it.

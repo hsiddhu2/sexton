@@ -242,7 +242,7 @@ describe("selectBump examples", () => {
   });
 });
 
-describe("range style (HP decision 4)", () => {
+describe("range style (settled decision 4)", () => {
   it.each([
     ["1.2.3", "exact"],
     ["=1.2.3", "exact"],

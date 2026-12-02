@@ -26,9 +26,9 @@ The spec changes how the cemetery looks and leaves what a grave means alone. A g
 11. **Canvas top.** At or above y 190 at 1440 by 900.
 12. **The screenshot loop.** A Visual critic that never sees the code reviews every visual change at both sizes.
 
-### Open question for the owner (requirement 13, blocks the build)
+### Open question (requirement 13, blocks the build)
 
-**Decided 24 Nov 2026: the owner approved the amendment as written.** Task 1.1 applies it.
+**Decided 24 Nov 2026: the amendment is approved as written.** Task 1.1 applies it.
 
 R-UI-1 says: "Grave form encodes state: upright stone for Alive and Restless, cross for Haunted, cracked tilted stone for Dead, open grave for Possessed." This spec gives Alive and Restless different Forms. The approved art cannot meet R-UI-1 as written.
 
@@ -36,7 +36,7 @@ The proposed amendment, as a change log line "0.5, 24 Nov 2026. R-UI-1: Alive an
 
 > R-UI-1. THE SYSTEM SHALL render each direct dependency as a grave in a cemetery scene. Grave form encodes state: a rounded stone with a party hat and flowers for Alive, a tilted stone with a hand clawing out of the dirt for Restless, a cross for Haunted, a cracked tilted stone with a lounging skeleton for Dead, and an open grave with a dancing devil-costumed zombie for Possessed. Colour follows the same state. Graves sit in three depth tiers by state group, each at a fixed scale. No continuous encodings. A package whose installed version is not yet published on the chosen date shows an unmarked mound (the Not-published form), and a package with a logged pull request shows a pennant beside its grave. Neither changes the grave form of a State.
 
-If the owner declines, these parts revert and the rest of the spec stands:
+If the amendment is declined, these parts revert and the rest of the spec stands:
 - Restless keeps the Alive outline (`rounded`, upright) with the hand in front, and no `tilted` outline is added. Requirement 3.3 then reads "an upright stone with a zombie hand clawing out of the dirt in front of it".
 - Deliberate test change 1 keeps one shared outline for Alive and Restless.
 - Deliberate test change 2 keeps its old title and its one allowed shared shape, renamed from upright to rounded.
@@ -536,7 +536,7 @@ Every existing test not listed here must pass unmodified. Titles are from the in
 `e2e/smoke.spec.ts`
 27. "demo loads under the CSP, then 300 graves redraw within budget". Addition, added during task 8 and reviewed in task 9.5. Before the README screenshot the step blurs the active element and moves the mouse to (1, 899), so the download clicks leave no focus or hover ring in docs/cemetery.png. No assertion changes, and the 16 ms budget check is unchanged.
 
-Fix round (24 Nov 2026), after the owner's review of the screenshots:
+Fix round (24 Nov 2026), after the review of the screenshots:
 
 `test/tooltip.test.tsx`, `test/replay.test.tsx`, `test/scrubber.test.tsx`
 28. "shows the version, state and reason of each Stop in the grave name, tooltip and drawer" (replay) and "shows the Segment version in the button name, tooltip and drawer title, …" (scrubber). Old: the tooltip text contains "<version>, <State>". New: the version shows once, in "Here lies <name> <version>"; the State line is the State alone, checked on `.tooltip-state`, and the text no longer contains "<version>, <State>".
@@ -622,7 +622,7 @@ Checklist:
    - Neither can be fetched by a script, so the bake cannot run unattended. Under requirement 3.9 the Vector fallback is used.
    - No bake script and no devDependency were added. No package.json or package-lock.json changes.
    - The README line follows requirement 12.2 for the fallback, and CREDITS.md lists the fonts only.
-   - If the owner later downloads the models into `build/models`, a Phase 2 bake can replace the vector source behind the same `drawCharacter` call.
+   - If the models are later downloaded into `build/models`, a Phase 2 bake can replace the vector source behind the same `drawCharacter` call.
 
 5. **No backdrop cache (task 5).** The scenery is drawn every frame instead of cached in an offscreen layer (call 7). Measured with 300 graves at 1280 by 800, the medians are 2.60 ms and 2.30 ms after a scrubber move, against the 16 ms budget. A cache would add a second canvas and a context that the painter tests cannot see. The e2e budget test guards this choice. If a later change pushes the median near the budget, the cache is the first fix.
 6. **Tier rows are centred (task 5).** This spec centres every row, so each Tier row is centred in the drawable width (`min(width, MAX_BACKING)`). Graves still fill a row left to right in triage order. The layout tests use an independent model of this rule.
@@ -677,7 +677,7 @@ Checklist:
     - The final round answered READY at 1440 and 390.
     - The README screenshot step now blurs focus and moves the mouse away first, so no hover or focus ring from the download clicks shows. It changes no assertion (Deliberate test change 27).
 
-17. **Fix round: a larger, deeper scene (24 Nov 2026).** The owner overruled the critic's READY: the scene was too small and too flat, and the replay showed one small grave in an empty field.
+17. **Fix round: a larger, deeper scene (24 Nov 2026).** The critic's READY was overruled: the scene was too small and too flat, and the replay showed one small grave in an empty field.
     - Rule changes this spec makes: a replay draws its grave full size (requirement 5.8), and the Footer bar stays in view at 960 px and wider only (requirement 9.4). Both are in docs/requirements.md 0.6. Decision 12 is now the requirement, not a departure.
     - Stones are tall: each stone is about 34 by 56 in its 64 box, drawn at 2.75 (was 2), so a front stone is about 94 by 152 px at 1440 by 900. Each stone has a side face (its outline again, offset and shaded with the ink token at the shadow byte). Ghosts are drawn twice as large and float over their stone tops. The planned ghost box and its drift are unchanged.
     - Rows fill the width: the graves of a row spread apart up to 1.07, 1.2 and 1.4 cell widths (front, middle, back). Front graves at 1440 are 205 px apart (the target is 206). Rectangles stay one cell, so none overlap (Property 1).
@@ -685,19 +685,19 @@ Checklist:
     - The ground: a low hill meets the sky, lit along its top edge by a 3 px band in skyHorizon, shaded from groundTop to bg over the upper half of the ground; the violet horizon glow is in the sky above it. Every colour is an existing token or backdrop stop, so the contrast tests are unchanged.
     - The Possessed grave: a wide dark pit (the pit token) above the plinth, in a mound of earth (the surface token), the lid tilted off to the left in the state colour with a crack, the pit's edge drawn as a thin line in the lantern token, and the Possessed glow centred over the pit at radius 200. Every glow is drawn in one pass on the ground before any grave, so a wide glow never tints a neighbouring stone. Its alpha is unchanged: alphas of 0x40, 0x50 and 0x60 were tried and each fails the existing glow contrast check (2.84, 2.89 and 2.62 against 3), so the glow can only grow in size.
     - The replay: its one grave is drawn at up to 1.8, and its width leaves 60 cell units each side for the lid, so at 390 px the lid stays on screen. Its story is a card over the scene, top left (the chosen Stop's date, the title, the banner text, the summary, the sources and, before the scan date, the scrubber captions). The Stops are three dated cards in the Footer bar (a Stop before the version was published reads "Not published", the Legend's wording); the slider stays for the keyboard, out of sight, and the current card shows its focus. The header keeps its normal height: canvas top 72.6 px on the axios replay at 1440 by 900.
-    - The tooltip shows the version once and sits beside its grave (right, else left, else over it). This reverses the two refusals in decisions 8 and 13 (enlarging a lone replay grave, and a tooltip beside the grave), now that the owner asked for them.
+    - The tooltip shows the version once and sits beside its grave (right, else left, else over it). This reverses the two refusals in decisions 8 and 13 (enlarging a lone replay grave, and a tooltip beside the grave), now that they were asked for.
     - The wordmark mark is removed from the DOM (was hidden, decision 3).
     - Play is a round button with a play or pause glyph at 960 px and wider; its name stays "Play" or "Pause".
     - Critic requests declined: a stronger Possessed glow (the contrast check above); a shorter replay story (the summary is source data, and the scrubber captions must stay, requirement 9.8), so the card is wider (34rem) and the captions smaller instead; tucking the back row behind the middle row (rectangles never overlap); a one-row header at 390 px (outside this fix); a softer zombie silhouette (the Character art is unchanged apart from its size).
     - Visual critic rounds against the checklist, each by a fresh reviewer seeing only images:
       - Round 1: NOT READY at 1440 and 390. Acted on: a lit hill edge in skyHorizon and a darker ground lower down; a gold edge on the pit; the replay grave's width leaves room for its lid at 390; a wider story card with smaller captions. Declined, with the reasons above: a stronger glow, a shorter story, a one-row 390 header.
       - Round 2: NOT READY at 1440 and 390: the glow was not visible and the plinth hid the pit. Acted on: the pit is wider and above the plinth, the zombie stands in it, and the glow grows to radius 200 in its own pass before the graves.
-      - Round 3: READY at 1440 and READY at 390. Its notes (a label for the replay header's two times, the pit edge close to the ring's gold, spreading the middle and back rows wider) are left for the owner.
+      - Round 3: READY at 1440 and READY at 390. Its notes (a label for the replay header's two times, the pit edge close to the ring's gold, spreading the middle and back rows wider) are left open.
     - Not changed: the state colours, the contrast tests, the glow alphas, the 240 px tooltip width, the plinth in the state colour.
 
 ## Notes and open items
 
-- **R-UI-1.** Accepted on 24 Nov 2026 as written (see "Open question for the owner").
+- **R-UI-1.** Accepted on 24 Nov 2026 as written (see "Open question").
 - **Cube World Kit licence.** Checked in task 4.1.
 - **The bake.** Task 4 records whether it worked within its day or the Vector fallback was used.
 - **Alive against Restless.** 1.509:1 against the existing 1.5 minimum, so a later shade change must recheck it.

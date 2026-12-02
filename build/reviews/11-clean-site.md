@@ -4,7 +4,7 @@
 
 Foundations (1.1 to 1.8): the carried address files, the screen state, the repository input, the reason families and Inspector signals, the Fix order, the Home models, the Glossary, the failed-scan cards and code reader, the chrome tokens and the two new fonts. Pure modules and their tests only; nothing is wired into the App yet.
 
-Independent review before the commit. Verdict: ready. No defect found: no correctness bug, no test asserting the opposite of its requirement, no I/O in the pure modules, no injection, no secret, no file outside the lane.
+Independent review before the commit. Verdict: ready. No defect found: no correctness bug, no test asserting the opposite of its requirement, no I/O in the pure modules, no injection, no secret, no file outside the task's scope.
 
 Notes:
 
@@ -21,7 +21,7 @@ Gates after the fix: typecheck, lint (zero warnings) and test pass; 2259 tests a
 
 Remove the noise (2.1 to 2.3): the grave tooltip, speech Bubbles, the guide card, the Fix-first line, Serious mode, Punchlines, sound (engine, voices, toggle, the burial bell and every other call), the Burst caption and the four old fonts, with their code, styles, stored values and tests. Interface text and canvas name labels are in Inter, the wordmark and headlines in Cormorant Garamond, code in the system monospace stack.
 
-Independent review before the commit. Verdict: ready. No defect found: no leftover reference to removed code in src, test, e2e or the configs, no test asserting the opposite of its requirement, the Priest's drawing unchanged, the CSP's `font-src 'self'` matching the two font files, every changed file in the lane.
+Independent review before the commit. Verdict: ready. No defect found: no leftover reference to removed code in src, test, e2e or the configs, no test asserting the opposite of its requirement, the Priest's drawing unchanged, the CSP's `font-src 'self'` matching the two font files, every changed file within the task's scope.
 
 Notes:
 
@@ -30,7 +30,7 @@ Notes:
 3. 5.5 is not met yet for the drawer title's version and the signal keys; 5.6 may not be met for the drawer's "Here lies" colour. Both wait for the Drawer and Panel rebuild and are recorded in design.md.
 4. With the pointer resting on a grave while the drawer opens and closes, nothing is lit until the pointer leaves and comes back. This matches the old tooltip reset.
 5. 4.3 and 4.4 are checked only in e2e (no AudioContext, no audio element) and by the absence of the code. A jsdom spy test could follow in task 12.
-6. README.md, CREDITS.md, docs/requirements.md R-UI-8 and the README test still name the old Guide steps, sound or fonts; the infra cache-header tests use an old font path as a sample string. Task 12, or outside the lane, as recorded.
+6. README.md, CREDITS.md, docs/requirements.md R-UI-8 and the README test still name the old Guide steps, sound or fonts; the infra cache-header tests use an old font path as a sample string. Task 12, or outside the task's scope, as recorded.
 
 
 ## Task 3
@@ -60,7 +60,7 @@ Gates after the fixes: typecheck, lint (zero warnings) and test pass; 2226 tests
 
 The List view (4.1 and 4.2): "Find a package", the Package and State sort buttons with aria-sort, the chip filter, the empty row, a row opening its Drawer by a press or by Enter on its package button, and a 300-package fixture with the browser check that each Find key shows its rows within 100 ms.
 
-Independent review before the commit. Verdict: ready. No defect found: no I/O outside the seams, no network in tests (the browser check aborts every other origin and serves the fixture itself), every changed file in the lane.
+Independent review before the commit. Verdict: ready. No defect found: no I/O outside the seams, no network in tests (the browser check aborts every other origin and serves the fixture itself), every changed file within the task's scope.
 
 Notes:
 
@@ -78,7 +78,7 @@ Gates after the fix: typecheck, lint (zero warnings) and test pass; 2233 tests a
 
 The Drawer (5.1 to 5.3): the sheet from the right with the breadcrumb, name, version, State badge and scan date, the tabs Evidence, The fix and History with their keys, one close button, focus in and back, and the scrim; the Evidence tab with Terms in its labels and sentence, https source links and main's missing signals and policy rules; the Term Pop-over over the Drawer closing first on Escape; the History tab; the fix tab from `fix-view.ts` with the diff, Open pull request on a Live scan with actions, one copy button, the notes and the closed disclosure of the pull request text.
 
-Independent review before the commit. Verdict: ready. No defect found: no new I/O outside `clipboard.ts`, which takes an injected clipboard; a source becomes a link only for an https address that parses, with rel="noopener noreferrer"; the PR link and body keep their guards; every changed file in the lane.
+Independent review before the commit. Verdict: ready. No defect found: no new I/O outside `clipboard.ts`, which takes an injected clipboard; a source becomes a link only for an https address that parses, with rel="noopener noreferrer"; the PR link and body keep their guards; every changed file within the task's scope.
 
 Notes:
 
@@ -97,7 +97,7 @@ Gates after the fixes: typecheck, lint (zero warnings) and test pass; 2253 tests
 
 The Replay as a story (6.1 to 6.3): `steps` and `why` in `ReplayInfo`, in `replay-facts.mjs` with a source key after every sentence, and in the generator, with both replay files regenerated; the validator's checks of the Step texts and of their count against `stopsFor`; and `replay/ReplayView.tsx`, which takes the screen as the one View owner with the breadcrumb, headline and sub-line, the stage with the date badge and the Burst, the Step panel with Back and "Next step", the Why card, and the Footer bar with "Play all", the Step cards and "Exit replay". The old banner, the scrubber's Play and Stop cards, and the Replay's own Drawer went with their tests.
 
-Independent review before the commit, with the instruction to check Step sentences against their cited sources. Verdict: ready. No defect found: every changed file is in the lane, no new I/O, source links only for https addresses, and no text rendered as HTML. Thirteen sentences were checked against the Trend Micro report (through its redirect), the CSA advisory, the Snyk report and the cacheable issue, and each was supported.
+Independent review before the commit, with the instruction to check Step sentences against their cited sources. Verdict: ready. No defect found: every changed file is within the task's scope, no new I/O, source links only for https addresses, and no text rendered as HTML. Thirteen sentences were checked against the Trend Micro report (through its redirect), the CSA advisory, the Snyk report and the cacheable issue, and each was supported.
 
 Notes:
 
@@ -159,7 +159,7 @@ Notes:
 1. product.md said the site makes no sound, which stops being true once a track is set. Fixed before the commit: it says no generated sound, and that the one sound is the slot's track after the visitor turns Music on.
 2. `useMusic` built a new beat object on each render while on, so the Scene was planned again on every page render. Fixed before the commit: the beat is memoised; a test checks it keeps its identity across renders.
 3. `vite-csp.test.ts` keeps its two older 1000-run properties (spec cemetery-theme); this change does not touch them.
-4. A track source that is not https shows no link, by the same rule as other links; the owner's track must give an https source.
+4. A track source that is not https shows no link, by the same rule as other links; the track in the slot must give an https source.
 5. With `TRACK` a constant, the App wiring of the button and the beat is checked through a Header harness and the hook, and fully once a track is set; the README credit test becomes a real check then too.
 
 Gates after the fixes: typecheck, lint (zero warnings) and test pass; 2317 tests across 6 workspaces.
@@ -191,7 +191,7 @@ Gates after the fixes: typecheck, lint (zero warnings) and test pass; 2357 tests
 
 Layouts and phone (11.1): the breakpoints at 1300, 1100 and 700 px checked in the browser, with the phone header's buttons tightened so the wordmark and the four buttons share the first row at 390 px; `frontFirst` in `planScene` for the Narrow layout (front Tier on top, two front graves to a row); and one fit scale for all three Tiers, so the demo's graves fit the Scene at 1440 by 900 with the header, Welcome bar, headline, chips, Footer bar and Panel in view, no grave overlapping and the Characters unchanged.
 
-Independent review before the commit. Verdict: ready. No defect found: a plan that is said to fit is never taller than the fit height, rows stay inside the width and never overlap, the frontFirst scale leaves two front columns, bad inputs through `planScene` give scale 1, a Replay's grave keeps its own cell, nothing in `scene/characters` changed and every file is in the lane.
+Independent review before the commit. Verdict: ready. No defect found: a plan that is said to fit is never taller than the fit height, rows stay inside the width and never overlap, the frontFirst scale leaves two front columns, bad inputs through `planScene` give scale 1, a Replay's grave keeps its own cell, nothing in `scene/characters` changed and every file is within the task's scope.
 
 Notes:
 
@@ -225,13 +225,13 @@ Notes:
 
 Gates after the fixes: typecheck, lint (zero warnings) and test pass; 2362 tests across 6 workspaces. Playwright, from packages/web on its own port: 66 passed. Repaint medians at 300 graves at 1440 by 900: 1.20 ms at rest, 0.90 ms with a filter, 0.90 ms with the hover ring.
 
-Open for the owner: README.md still has no sentence on the order of the graves, so two site sentences rest on README's "Each grave is one dependency. Its shape and colour show its state." alone: the Tour's first step, "Its shape tells you its health. The worst ones stand in the front row.", and the Legend's line, "Fix order: Possessed first, then Dead, Haunted, Restless. Then by advisory severity and reach." (design.md, Task 7, item 9).
+Left open: README.md still has no sentence on the order of the graves, so two site sentences rest on README's "Each grave is one dependency. Its shape and colour show its state." alone: the Tour's first step, "Its shape tells you its health. The worst ones stand in the front row.", and the Legend's line, "Fix order: Possessed first, then Dead, Haunted, Restless. Then by advisory severity and reach." (design.md, Task 7, item 9).
 
 ## Task 13
 
 A little mischief (13.1 to 13.4): `copy/mischief.ts` with the twelve Epitaph lines, the eleven Dry lines and the Scanning line of design C16; the Epitaph line under the name in the Inspector at the scan date; the Dry line at the top of every failure card and the unknown-replay card, hidden from assistive technology; the Scanning line under the scanning card's note; `drawGhost` lifted from drawGrave with the Scene's calls unchanged; `scene/GhostPicture.tsx`, the still Guide ghost in the Welcome bar and beside the Tour's step title; web.md and structure.md; the e2e checks; docs/cemetery.png retaken.
 
-Independent review before the commit. Verdict: ready. No defect found: every line matches C16 character for character under the right key; the Guide ghost draws once with no timer or loop and sits in the page flow; no plain sentence, next step or button changed; drawGhost makes the same calls with the same sprite key and resolution; no existing draw case was edited and nothing in `scene/characters` changed; every changed test is listed with its reason; every path is in the lane.
+Independent review before the commit. Verdict: ready. No defect found: every line matches C16 character for character under the right key; the Guide ghost draws once with no timer or loop and sits in the page flow; no plain sentence, next step or button changed; drawGhost makes the same calls with the same sprite key and resolution; no existing draw case was edited and nothing in `scene/characters` changed; every changed test is listed with its reason; every path is within the task's scope.
 
 Notes:
 
@@ -258,15 +258,15 @@ Notes:
 4. The Evidence words are short, like the Inspector's: more than three maintainers read "and N more", and advisories read as a count with the worst severity. The full values stay in Evidence JSON and in the copied issue text. Recorded in design.md.
 5. design.md had named "call 17" with no anchor. Reworded to name the list it is in.
 6. tasks.md had no task for this work. Added task 14 with its requirements.
-7. The review checked the lane, secrets, network in tests and the CSS weights, and found nothing.
+7. The review checked the scope, secrets, network in tests and the CSS weights, and found nothing.
 
 Gates: typecheck, lint (zero warnings) and test pass. 2381 tests across 6 workspaces. Playwright, from packages/web on its own port: 68 passed. Repaint medians at 300 graves at 1440 by 900: 1.40 ms at rest, 0.90 ms with the Dead filter, 0.90 ms with the hover ring.
 
-## Owner decisions and cold look
+## Decisions and cold look
 
 Task 15: the README sentence on the order of the graves with the Claim registry resting on it, two Epitaph lines, and one height per layout for the Inspector, the Fix order card and the Step panel so that pointing at or selecting a grave, a List row or a Replay Step moves no box.
 
-Independent review before the commits. Verdict: ready. No defect found: every changed file is in the lane, no new dependency, no network in the tests, the README sentence matches the Claim word for word and the order it states matches the triage order (State, then severity, then reach), and the Epitaph lines match C16.
+Independent review before the commits. Verdict: ready. No defect found: every changed file is within the task's scope, no new dependency, no network in the tests, the README sentence matches the Claim word for word and the order it states matches the triage order (State, then severity, then reach), and the Epitaph lines match C16.
 
 Notes:
 
@@ -275,7 +275,7 @@ Notes:
 3. A one-line box of fixed width would not resize when the fonts arrive, so its title could be stale. `Clamped` now checks again once the fonts have loaded.
 4. The cards cut what passes their height. Every line that follows the grave or the Step is clamped, so the buttons are never cut; the heights were checked with every line overfilled.
 5. `.signals b` keeps `overflow-wrap: anywhere` beside `white-space: nowrap`; harmless, and it applies in the Narrow layout where the value wraps.
-6. The Legend's Restless meaning says "no release in two years". It is a Claim, outside the two Epitaph lines the owner changed; left as it is.
+6. The Legend's Restless meaning says "no release in two years". It is a Claim, outside the two Epitaph lines that were changed, so it is left as it is.
 7. The Replay e2e case waits 100 ms after each Step before reading the boxes; the boxes were the same across repeat runs.
 8. The task 15 requirement list was checked: 3.5 (the Panel does not move), 17.5 (Claims from the registry) and 19.10 (the C16 texts) apply.
 
@@ -296,7 +296,7 @@ Gates: typecheck, lint (zero warnings) and test pass, 2386 tests across 6 worksp
 
 ## Ghost Party in the music slot
 
-Task 16: the owner confirmed Ghost Party by The Piano Says (CC BY 3.0). The MP3 ships under public/music, `TRACK` holds it at 110 BPM with its four credit lines, the Music button shows and starts off, and the build CSP gains `media-src 'self'`. The site footer, README.md and CREDITS.md carry the credit word for word. With the fourth button the phone header had wrapped to three rows at 390 px; the buttons are now 8 px in and "What is Sexton?" drops its decorative glyph under 700 px, so the header is one row plus the Scan field again.
+Task 16: the track is Ghost Party by The Piano Says (CC BY 3.0). The MP3 ships under public/music, `TRACK` holds it at 110 BPM with its four credit lines, the Music button shows and starts off, and the build CSP gains `media-src 'self'`. The site footer, README.md and CREDITS.md carry the credit word for word. With the fourth button the phone header had wrapped to three rows at 390 px; the buttons are now 8 px in and "What is Sexton?" drops its decorative glyph under 700 px, so the header is one row plus the Scan field again.
 
 Independent review before the commit. Verdict: ready. No defect found: the four credit lines match byte for byte in all three places, only https addresses become links, the beat reaches the Characters only while Music is on and motion is allowed, the probes for no AudioContext and no audio element still hold in every flow that does not press Music, and the new case stubs play and pause so no sound plays.
 

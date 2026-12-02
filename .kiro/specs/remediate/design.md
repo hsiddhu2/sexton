@@ -4,7 +4,7 @@
 
 Spec hosted-plans put remediation plans on the hosted scan. This spec opens them. A visitor who scans `hsiddhu2/sexton-demo` sees "Open pull request" under a proposed plan; pressing it sends `POST /api/remediate` with the repository and the package name only. A new function runs the hosted scan again with the token, takes the plan from its own scan, and opens one pull request on a `sexton/` branch through eight fixed GitHub requests. It posts one comment listing the review sites, appends one entry to a remediation log table, and answers with the pull request URL. The hosted evidence pack then shows the log.
 
-Every other repository is refused before any request. The token HP stored can write only to sexton-demo, and the code enforces the allowlist as well. Nothing in this spec deletes, merges, force-pushes or touches a default branch.
+Every other repository is refused before any request. The stored token can write only to sexton-demo, and the code enforces the allowlist as well. Nothing in this spec deletes, merges, force-pushes or touches a default branch.
 
 ### Research findings that shape the design
 

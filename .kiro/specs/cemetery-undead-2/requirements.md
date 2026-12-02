@@ -6,7 +6,7 @@ cemetery-undead-2 is Phase 2 of the "Night of the Living Deps" art pass. Phase 1
 
 It has two parts:
 
-- **Part A** carries over the owner's review of Phase 1 (25 Nov 2026):
+- **Part A** carries over the review of Phase 1 (25 Nov 2026):
   - A1. Name labels stay readable.
   - A2. The replay header labels its two times.
   - A3. The Possessed glow reads strong, and the contrast check still passes.
@@ -24,7 +24,7 @@ It has two parts:
 
 This spec traces to R-UI-1 to R-UI-8 of docs/requirements.md section 5.8, to N-7 and N-9 of section 6, and to the cemetery-time, cemetery-time-fixes and cemetery-undead specs. It changes no state rule, no policy rule, no API field and no evidence field. The demo evidence digest stays c8fb6cab465d46ca92cf83dbc10022b6a662c8fad68ec8f64d827ef16f43344d.
 
-Sound and speech bubbles were not in docs/requirements.md. The owner approved R-UI-8 on 25 Nov 2026 (design.md "The owner's decisions").
+Sound and speech bubbles were not in docs/requirements.md. Decided 25 Nov 2026: R-UI-8 is approved (design.md "Decisions").
 
 Paths: this spec changes `packages/web`, `README.md`, `CREDITS.md`, `docs/cemetery.png`, `docs/replay-axios.png`, `.kiro/steering/web.md`, `docs/requirements.md` and `.kiro/specs/cemetery-undead-2`. It changes nothing under `packages/engine`, `packages/api`, `packages/cli`, `packages/action`, `infra` or `.github`, and no `package.json` or `package-lock.json`. It adds no runtime dependency, no audio file and no request to another origin at run time. Every date this spec writes is 25 Nov 2026 (UTC) unless it is a fact from a source.
 
@@ -229,9 +229,9 @@ Paths: this spec changes `packages/web`, `README.md`, `CREDITS.md`, `docs/cemete
 
 #### Acceptance Criteria
 
-1. THE build SHALL not start until the owner has decided R-UI-8 in design.md "The owner's decisions", the Bubble table and the Sound list.
-2. WHERE the owner approves R-UI-8, THE spec tasks SHALL add it to docs/requirements.md section 5.8.
-3. THE spec tasks SHALL bump the docs/requirements.md header to Version 0.7 and add the change log line "0.7, 25 Nov 2026" naming every requirement change of this spec, whatever the owner decides on R-UI-8.
+1. THE build SHALL not start until design.md "Decisions" has decided R-UI-8, the Bubble table and the Sound list.
+2. WHERE R-UI-8 is approved, THE spec tasks SHALL add it to docs/requirements.md section 5.8.
+3. THE spec tasks SHALL bump the docs/requirements.md header to Version 0.7 and add the change log line "0.7, 25 Nov 2026" naming every requirement change of this spec, whatever the decision on R-UI-8.
 
 ### Requirement 14: Screenshots, README and steering
 

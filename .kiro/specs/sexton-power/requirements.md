@@ -6,7 +6,7 @@ The sexton-power spec lets Kiro ask Sexton about the dependencies of the project
 
 The server offers four tools: `scan_project`, `explain_package`, `fix_order` and `check_policy`. They answer from one scan of the project directory. The scan is the CLI's own composition (`runScanPipeline` in `packages/cli/src/compose.ts`) over the Engine, so the server holds no scoring, state, policy, plan or evidence logic of its own.
 
-This spec implements nothing new in `docs/requirements.md`. It is a new way to reach R-ST-2 (states), R-PO-5 and R-PO-6 (policy result), R-RM-1 to R-RM-4 (plans) and R-UI-3 (triage order) from inside Kiro. It adds one line to the product requirements, in a version bump after the owner approves it (task 9.3).
+This spec implements nothing new in `docs/requirements.md`. It is a new way to reach R-ST-2 (states), R-PO-5 and R-PO-6 (policy result), R-RM-1 to R-RM-4 (plans) and R-UI-3 (triage order) from inside Kiro. It adds one line to the product requirements, in a version bump once it is approved (task 9.3).
 
 The spec changes no scoring, no state rule, no policy rule, no plan and no Segment. It adds one pure function to the Engine (`triageOrder`, Requirement 8.4). It does not change the CLI's output, the web app, the API, the infra or the GitHub workflows.
 

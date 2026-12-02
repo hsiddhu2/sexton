@@ -1,4 +1,4 @@
-// Range style. Spec: .kiro/specs/remediation, Requirements 4.13, 4.14, 8.5, HP decision 4. Pure.
+// Range style. Spec: .kiro/specs/remediation, Requirements 4.13, 4.14, 8.5, settled decision 4. Pure.
 // The Declared range is read only to pick a style. It is never copied into an Edit, a title or a body.
 
 import semver from "semver";

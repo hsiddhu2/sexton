@@ -2,7 +2,7 @@
 
 Run-time notes:
 
-- Build starts only after the owner types `go`. Nothing is pushed without the owner's `push`.
+- Build starts only after `go`. Nothing is pushed without a `push`.
 - Change only `packages/web`, `docs/cemetery.png`, `docs/replay-axios.png`, this folder and, for task 6 only, `.github/workflows/ci.yml`. Do not reformat `packages/web/src/epitaph/epitaph.ts` or `packages/web/src/speech/bubble-table.ts`.
 - Tests change only where design.md lists a Deliberate test change. `numRuns` is 100 for every new property.
 - Check `git branch --show-current` before every commit. Commits carry no trailer. Notes name no tool.

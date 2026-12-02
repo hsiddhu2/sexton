@@ -9,7 +9,7 @@ export type ApplyResult = { readonly ok: true; readonly text: string } | { reado
 
 /** The dependency sections, in the order a new one is placed after. */
 export const DEPENDENCY_SECTIONS = ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"] as const;
-/** The sections a remove-dependency Edit changes: the two that intake reads (HP decision 7). Spec remediation-remove-scope, bugfix 2.1. */
+/** The sections a remove-dependency Edit changes: the two that intake reads (settled decision 7). Spec remediation-remove-scope, bugfix 2.1. */
 export const REMOVE_SECTIONS = ["dependencies", "devDependencies"] as const;
 
 type Obj = Record<string, unknown>;

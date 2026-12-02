@@ -1,5 +1,5 @@
 // The Track slot (spec clean-site, design C12, requirement 14): one recorded music track, its beat and its credit.
-// The track is Ghost Party by The Piano Says, CC BY 3.0, confirmed by the owner. It ships under public/music, plays
+// The track is Ghost Party by The Piano Says, CC BY 3.0. It ships under public/music, plays
 // only after the Music button is pressed, and the CSP allows media from the page origin only.
 
 export interface Track {

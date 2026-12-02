@@ -66,7 +66,7 @@ describe("new-signals Possessed rules: examples", () => {
     });
   });
 
-  it("names a missing publisher \"unknown\", never an empty gap (owner decision, 25 Nov 2026)", () => {
+  it("names a missing publisher \"unknown\", never an empty gap (decided 25 Nov 2026)", () => {
     const value: PublisherChangeValue = { ...TRUSTED_TO_TOKEN, installed: record("1.0.1", null, "token") };
     const r = evaluateState({ ...HEALTHY, publisherChange: value }, NOW);
     expect(r).toEqual({ state: "Possessed", stateReason: "publisher changed in 1.0.1: GitHub Actions to unknown" });

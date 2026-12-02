@@ -1653,7 +1653,7 @@ test("requirement 3.28: Home fits 1440 by 900 with no page scroll, with the Welc
   await context.close();
 });
 
-// Spec clean-site, 3.29 (owner decision, 27 Nov): on short laptop screens the demo's graves shrink below the old fit
+// Spec clean-site, 3.29 (decided 27 Nov): on short laptop screens the demo's graves shrink below the old fit
 // floor so Home fits with no page scroll, and the Panel scrolls inside itself when its cards are taller than its box.
 for (const size of SHORT_SIZES) {
   test(`requirement 3.29 at ${size.name}: Home fits with every grave in view, Welcome bar open and closed, and the Panel scrolls inside itself`, async ({ browser, baseURL }) => {
@@ -1722,7 +1722,7 @@ for (const size of SHORT_SIZES) {
   });
 }
 
-// Spec clean-site, 3.29 (owner decision, 27 Nov): each Replay fits 1440 by 900 and the short laptop screens with no
+// Spec clean-site, 3.29 (decided 27 Nov): each Replay fits 1440 by 900 and the short laptop screens with no
 // page scroll, Welcome bar open and closed, at every Step; its one grave lies wholly in the Scene, and its Panel scrolls
 // inside itself exactly when its cards are taller than its box.
 for (const size of [SIZES[0] ?? { name: "1440 by 900", width: 1440, height: 900, narrow: false }, ...SHORT_SIZES]) {
@@ -1777,7 +1777,7 @@ for (const size of [SIZES[0] ?? { name: "1440 by 900", width: 1440, height: 900,
   });
 }
 
-// Spec clean-site, 2.16 (owner decision, 27 Nov): a recorded scan with no Possessed package but Dead ones never reads
+// Spec clean-site, 2.16 (decided 27 Nov): a recorded scan with no Possessed package but Dead ones never reads
 // the all-clear. The demo scan, read from the local server, with its one Possessed package made Alive; no API call.
 test("requirement 2.16: a scan with 0 Possessed and some Dead names the packages that need fixing", async ({ browser, baseURL }) => {
   const origin = new URL(baseURL ?? "http://localhost:4173").origin;
@@ -1809,7 +1809,7 @@ test("requirement 2.16: a scan with 0 Possessed and some Dead names the packages
   await context.close();
 });
 
-// Spec clean-site, 2.3 and 2.18 (owner decision, 27 Nov): at an earlier date the headline follows the scan date's rules
+// Spec clean-site, 2.3 and 2.18 (decided 27 Nov): at an earlier date the headline follows the scan date's rules
 // in the past tense, from the States the graves show on that date and only the packages published by then. On the
 // recorded demo no package was Possessed, Dead or Haunted before the scan date. No API call.
 test("requirement 2.18: the history slider's earlier dates on the demo read the past-tense headline", async ({ browser, baseURL }) => {

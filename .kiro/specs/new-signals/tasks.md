@@ -14,7 +14,7 @@ Adds the publisherChange and newDependency signals and their two Possessed rules
     - _Requirements: 1.2, 2.4, 6.5_
 
   - [x] 1.2 Add the two names to packages/web/src/load/lists.ts, test/lists.test.ts and test/arbitraries.ts
-    - Only these three web files, as listed in design.md Decisions 9, after the owner approves it.
+    - Only these three web files, as listed in design.md Decisions 9, after approval.
     - _Requirements: 9.1_
 
   - [x] 1.3 Update the tests that count ten signals to twelve
@@ -131,7 +131,7 @@ Adds the publisherChange and newDependency signals and their two Possessed rules
   - [x] 10.3 Add one sentence to the axios replay summary: plain-crypto-js 4.2.1 was published 22 minutes before axios 1.14.1; regenerate the replay files
     - _Requirements: 9.5_
 
-  - [x] 10.4 Owner additions of 25 Nov 2026: the PR body Possessed warning names the two new reasons; the README state-table Possessed row matches; a missing publisher name reads "unknown" in the publisher-changed reason, with a test
+  - [x] 10.4 Additions decided 25 Nov 2026: the PR body Possessed warning names the two new reasons; the README state-table Possessed row matches; a missing publisher name reads "unknown" in the publisher-changed reason, with a test
     - _Requirements: 3.1, 6.2_
   - Notes: main 86bc37d (phase 2) merged in as b7649cc; the only conflict was the change-log line, now 0.7 (phase 2) and 0.8 (this spec). New web lines in epitaph/epitaph.ts and speech/bubble-table.ts with rows in epitaph.test.ts and bubbles.test.tsx (twelve templates, twelve lines). Replays regenerated: only the axios summary changed. Root gates after the merge: 2,048 tests, exit 0.
 

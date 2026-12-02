@@ -4,7 +4,7 @@
 
 Two defects let a remove remediation change more than the evidence covers.
 
-1. `applyPackageJsonEdits` in `packages/engine/src/remediation/apply-edits.ts` applies a `remove-dependency` Edit to every section in `DEPENDENCY_SECTIONS`: `dependencies`, `devDependencies`, `optionalDependencies` and `peerDependencies`. Intake reads only `dependencies` and `devDependencies`, so nothing Sexton scored or counted covers the other two. A library that lists a package in `dependencies` and also in `peerDependencies` loses its peer declaration on the remediation branch. Remediation requirement 4.12 makes the Edit a structured change to `package.json`, and HP decision 7 of 21 Nov 2026 (remediation design.md) says "A remove Edit applies to every section of package.json that lists the name, dependencies and devDependencies both."
+1. `applyPackageJsonEdits` in `packages/engine/src/remediation/apply-edits.ts` applies a `remove-dependency` Edit to every section in `DEPENDENCY_SECTIONS`: `dependencies`, `devDependencies`, `optionalDependencies` and `peerDependencies`. Intake reads only `dependencies` and `devDependencies`, so nothing Sexton scored or counted covers the other two. A library that lists a package in `dependencies` and also in `peerDependencies` loses its peer declaration on the remediation branch. Remediation requirement 4.12 makes the Edit a structured change to `package.json`, and settled decision 7 of 21 Nov 2026 (remediation design.md) says "A remove Edit applies to every section of package.json that lists the name, dependencies and devDependencies both."
 2. The CLI's import-site count reads no file under `build/`, `dist/` or `coverage/` (they are Ignored directories), yet the listing is still treated as complete. A `dependencies` package that is used only from such a file, for example `build/webpack.config.js`, counts 0 references and gets a remove proposal. Remediation requirements 1.7 and 1.8 propose remove only with an Import sites value of exactly 0, and cli-and-action requirements 2.5 and 2.6 give `importSites` an entry only when nothing was skipped.
 
 Found by a headless review run of the gravedigger agent on commit e3761ff (one defect and one related note). No deploy is part of this spec.
@@ -23,7 +23,7 @@ Found by a headless review run of the gravedigger agent on commit e3761ff (one d
 
 ### Expected Behavior (Correct)
 
-2.1 WHEN a `remove-dependency` Edit for a name is applied THEN the system SHALL remove the name only from `dependencies` and `devDependencies`, wherever it is listed in those two, and SHALL leave `optionalDependencies`, `peerDependencies` and every other member of `package.json` unchanged (remediation 4.12, HP decision 7).
+2.1 WHEN a `remove-dependency` Edit for a name is applied THEN the system SHALL remove the name only from `dependencies` and `devDependencies`, wherever it is listed in those two, and SHALL leave `optionalDependencies`, `peerDependencies` and every other member of `package.json` unchanged (remediation 4.12, settled decision 7).
 
 2.2 WHEN the name is listed in neither `dependencies` nor `devDependencies` THEN the system SHALL refuse the Edit with `name-absent`, even if `optionalDependencies` or `peerDependencies` lists it.
 

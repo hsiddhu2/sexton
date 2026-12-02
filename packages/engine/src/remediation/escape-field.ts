@@ -1,5 +1,5 @@
 // The one escaping function for text from outside the engine. Spec: .kiro/specs/remediation, Requirements 5.6, 5.17, 8.8,
-// HP decision 5: escape first, then truncate. Pure.
+// settled decision 5: escape first, then truncate. Pure.
 
 export const ESCAPE_MAX_CODE_POINTS = 200;
 const ELLIPSIS = "\u2026";

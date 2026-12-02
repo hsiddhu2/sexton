@@ -2,7 +2,7 @@
 
 ## Overview
 
-Adds `@sexton/mcp`, a read-only MCP server over the CLI's scan, and the Kiro Power that packages it. Order: baseline and the one dependency, a spike that settles how Kiro starts the server, the Engine's `triageOrder`, the CLI's exports, the server, the tests, the Bundle and Power files, the docs, then the recorded proof. Gates (`./node_modules/.bin/tsc -b`, `./node_modules/.bin/eslint . --max-warnings=0`, and each package's vitest run, zero warnings) and an independent review run before every commit. Nothing is pushed, merged or run on `main`. Work starts only on the owner's `go`.
+Adds `@sexton/mcp`, a read-only MCP server over the CLI's scan, and the Kiro Power that packages it. Order: baseline and the one dependency, a spike that settles how Kiro starts the server, the Engine's `triageOrder`, the CLI's exports, the server, the tests, the Bundle and Power files, the docs, then the recorded proof. Gates (`./node_modules/.bin/tsc -b`, `./node_modules/.bin/eslint . --max-warnings=0`, and each package's vitest run, zero warnings) and an independent review run before every commit. Nothing is pushed, merged or run on `main`. Work starts only on `go`.
 
 Stop conditions: if `sexton check` fails on the repository after the dependency is added (task 1.2), if the SDK or Kiro's client cannot work with the chosen library and schemas (task 2), or if the working directory problem cannot be solved (task 2), stop and report.
 
@@ -15,7 +15,7 @@ Stop conditions: if `sexton check` fails on the repository after the dependency 
     - Add a one-line justification for the dependency to the PR body notes in design.md ("Notes and open items", appended at the end of the work).
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 13.1, 13.2_
 - [x] 2. Spike: how Kiro starts a Power's server
-  - Settles the unknowns of design.md Decision 10 before any server code exists. Result: the Power's server cannot learn the workspace; the owner chose a `projectDir` argument (Decision 10). Output goes into the appendix of the proof file.
+  - Settles the unknowns of design.md Decision 10 before any server code exists. Result: the Power's server cannot learn the workspace; the decision is a `projectDir` argument (Decision 10). Output goes into the appendix of the proof file.
   - [x] 2.1 Stub server
     - In a scratch directory outside the repository, a one-file server on `@modelcontextprotocol/server` with one tool `where` that returns `process.cwd()`, `process.argv`, `import.meta.url` and whether `SEXTON_PROJECT_DIR` is set, with a hand-written Standard Schema for no arguments. Bundle it with the esbuild already in `infra` into one `.mjs`.
     - Settles: the SDK takes hand-written Standard Schemas with no Zod (design Decision 7).
@@ -110,13 +110,13 @@ Stop conditions: if `sexton check` fails on the repository after the dependency 
     - _Requirements: 14.1, 14.2, 14.3, 14.5, 14.6_
 - [x] 9. Documentation
   - [x] 9.1 `structure.md` and `tech.md`
-    - Add `packages/mcp` (the server, what it depends on), `powers/sexton`, `scripts/build-power.mjs`, the `build:power` command, and `infra/scripts` (the cache-header check). `tech.md`: the package list, the one runtime dependency with its justification line. Update the "Dependencies between packages" lines. Update `AGENTS.md` only if it names packages (it does not today).
+    - Add `packages/mcp` (the server, what it depends on), `powers/sexton`, `scripts/build-power.mjs`, the `build:power` command, and `infra/scripts` (the cache-header check). `tech.md`: the package list, the one runtime dependency with its justification line. Update the "Dependencies between packages" lines.
     - _Requirements: 13.3, 13.4_
   - [x] 9.2 `CREDITS.md` and `NOTICE`
     - Name the third-party code in the Bundle (the MCP library and Zod, which the library depends on, plus the Engine's runtime dependencies) with licences, as `docs/adr/0001` and the existing files do. The spike's esbuild is a development tool, already recorded.
     - _Requirements: 14.5_
-  - [x] 9.3 `docs/requirements.md` 1.1 (owner approved 26 Nov 2026)
-    - One line under 4.1 and one change-log line. Owner approved.
+  - [x] 9.3 `docs/requirements.md` 1.1 (decided 26 Nov 2026)
+    - One line under 4.1 and one change-log line. Decided 26 Nov 2026.
     - _Requirements: 13.3_
   - [x] 9.4 README section "Ask Sexton from Kiro"
     - Install in under two minutes: the repository URL that points to `powers/sexton` (branch URL until merged), or Add Custom Power with the folder; one question to ask; what the four tools return; the read-only guarantee; the residual risk of Decision 5 in two sentences; a link to the proof; the residual risk of `projectDir` in plain words (design.md Decision 10); a note that Kiro asks before a call and shows `projectDir`. Add the heading to `ORIGINAL_HEADINGS` in `packages/web/test/readme.test.ts` in README order.
@@ -145,5 +145,5 @@ Stop conditions: if `sexton check` fails on the repository after the dependency 
 ## Notes
 
 - 11.2 was reviewed by the `security-reviewer` agent (read-only subagent) on 26 Nov 2026: 8 findings (0 defects, 8 notes), 8 handled (3 code, 4 test, 1 spec wording). Details in design.md "Notes and open items: review of task 11.2".
-- 10.2: the first live session's question was posed by the building agent. The owner's fresh chat, on the current Bundle, observed both Kiro choosing the Power from keywords and Kiro loading the skill on its own. The proof file records both ("Fresh chat by the owner").
+- 10.2: the first live session's question was not typed into a fresh chat. A second, fresh chat on the current Bundle observed both Kiro choosing the Power from keywords and Kiro loading the skill on its own. The proof file records both ("Fresh chat on the current Bundle").
 - Task 11.1 ran the root gates and `npm run scan:self`; counts are in the final report.

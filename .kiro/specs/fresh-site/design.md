@@ -167,8 +167,8 @@ END FOR
 ### Integration Tests
 - Root `npm run typecheck`, `npm run lint`, `npm test`.
 - `cdk synth --strict` with the web build, no warnings; the bundles load; `cdk diff` reported in full against the expectation above.
-- After deploy 5 only, and only after the owner types deploy: the cache header check against the hosted site, and a browser that opened the site before deploy 5 loading it with a normal reload after a later web change.
-## Owner decisions at go
+- After deploy 5 only, and only after deploy is typed: the cache header check against the hosted site, and a browser that opened the site before deploy 5 loading it with a normal reload after a later web change.
+## Decisions at go
 26 Nov 2026: every call in this design is accepted, including the two limits (browser copies stored before deploy 5, and the unknown header on the fallback page). The loader change is the one retry in `load-scan.ts`; no other file under `packages/web/src` changes, because lane 1 is changing how views, addresses and error cards load and will merge main after this branch. No push and no deploy from the build.
 ## Review notes
 Build review, 26 Nov 2026, independent: no defects. Notes applied: a second INFO path for a missing file under `/assets/` (Decision 4 risk), smoke check 20 runs from `$ROOT`, "the browser reuses them without asking" in the architecture page, fixed PASS and FAIL spellings in the check script test, the index status on a missing script, the `/assets/*` row in the runbook names its cache policy. Kept as is: Property 3 is checked by pattern, cache policy and headers policy, and the origin and origin request policy of the API behaviours by the existing examples in `edge-stack.test.ts`; `asset-names.test.ts` resolves from the package folder like `fonts.test.ts`, because `import.meta.url` is not a file URL under jsdom.

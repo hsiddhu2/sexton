@@ -17,7 +17,7 @@ import {
 
 export { STATE_ORDER };
 
-/** A missing publisher name in the publisher-changed reason. Spec new-signals, owner decision of 25 Nov 2026. */
+/** A missing publisher name in the publisher-changed reason. Spec new-signals, decision of 25 Nov 2026. */
 export const UNKNOWN_PUBLISHER = "unknown";
 
 /** A last publish strictly older than this many months is stale. Spec state-age-rule. */

@@ -2,7 +2,7 @@
 
 This runbook puts Sexton's hosted demo on AWS. It deploys two CloudFormation stacks to one account, in `us-east-1` only. Spec: `.kiro/specs/infra`. Architecture: `docs/architecture.md`. Threat model: `docs/threat-model.md`.
 
-Nobody runs a command in the "Deploy" section until HP types the single word `deploy` in the session. Everything before that section is read-only.
+Nobody runs a command in the "Deploy" section until the maintainer gives the single word `deploy`. Everything before that section is read-only.
 
 ## What the two stacks create
 
@@ -26,17 +26,17 @@ It has termination protection, so `cdk destroy` cannot remove it by accident.
 | Lambda function URL | Auth type `AWS_IAM`, invoke mode BUFFERED. Reached only through CloudFront |
 | Lambda `RemediateFunction` | Node.js 22, arm64, 1024 MB, 60 s timeout, reserved concurrency 2. Code from `packages/api/src/handlers/remediate.ts`. Its own function URL with `AWS_IAM` auth (spec remediate) |
 | Lambda `SnapshotterFunction` | Node.js 22, arm64, 1024 MB, 600 s timeout, reserved concurrency 1. Code from `packages/api/src/handlers/snapshotter.ts` |
-| 3 log groups | One per function, 30-day retention. Names are generated; find one with `aws lambda get-function-configuration --query LoggingConfig.LogGroup` |
+| 3 log groups | One per function, 30-day retention. Names are generated. Find one with `aws lambda get-function-configuration --query LoggingConfig.LogGroup` |
 | S3 web bucket | Private, Block Public Access, SSL enforced, versioned, S3-managed keys, RETAIN. Filled from `packages/web/dist` |
-| CloudFront distribution | Default certificate with HSTS. The default behaviour serves the bucket through OAC (s3). `/assets/*` serves the same bucket through the same origin, with CachingOptimized and redirect to HTTPS, after the API behaviours (spec fresh-site). `/api/*` goes to the function URL through OAC (lambda), with caching disabled, only the `repo` query string forwarded, a 60 s read timeout, a 65 s completion timeout and 1 connection attempt. 403 and 404 map to `/index.html` with 200 |
+| CloudFront distribution | Default certificate with HSTS. The default behaviour serves the bucket through OAC (s3). `/assets/*` serves the same bucket through the same origin, with CachingOptimized and redirect to HTTPS, after the API behaviours (spec fresh-site). `/api/*` goes to the function URL through OAC (lambda), with caching disabled, only the `repo` and `format` query strings forwarded, a 60 s read timeout, a 65 s completion timeout and 1 connection attempt. 403 and 404 map to `/index.html` with 200 |
 | 3 origin access controls | Type `s3` and two of type `lambda` (scan, remediate), always sign, SigV4. `/api/remediate` comes before `/api/*`, all methods, no cache |
-| Origin request policies | API: forwards the `repo` and `format` query strings only, no cookies, no headers. Remediate: no query string, no cookies, the `content-type` header only (CloudFront refuses `x-amz-content-sha256` in a policy; the viewer sends it to CloudFront for the OAC signature) |
+| Origin request policies | API: forwards the `repo` and `format` query strings only, no cookies, no headers. Remediate: no query string, no cookies, the `content-type` header only. CloudFront refuses `x-amz-content-sha256` in a policy. The viewer sends it to CloudFront for the OAC signature |
 | 3 response headers policies | Each sends CSP, HSTS (2 years), `nosniff`, `X-Frame-Options: DENY` and `Referrer-Policy: no-referrer`. `SecurityHeaders` (the API behaviours) adds nothing else. `WebHeaders` (the default behaviour) adds `Cache-Control: no-cache`, and `AssetHeaders` (`/assets/*`) adds `Cache-Control: public, max-age=31536000, immutable`, both replacing any origin value (spec fresh-site) |
 | WAF web ACL (scope CLOUDFRONT) | `AWSManagedRulesCommonRuleSet`, `AWSManagedRulesKnownBadInputsRuleSet`, and a rate rule of 100 requests per 300 s per IP on paths starting `/api/`, answered with 429 and a JSON body |
 | EventBridge Scheduler schedule | `cron(17 3 * * ? *)` in UTC, no retries, invokes the snapshotter |
 | CDK BucketDeployment | A custom resource (a CDK-owned Python Lambda and a layer) that copies `packages/web/dist` to the bucket and invalidates `/*` |
 | Log metric filter | Counts scan summary lines with `status >= 500` |
-| 5 CloudWatch alarms | `ScanErrorRate`, `ScanDurationP95`, `ScanThrottles`, `SnapshotterProblems`, `DynamoThrottles` (construct IDs; CloudFormation generates the alarm names) |
+| 5 CloudWatch alarms | `ScanErrorRate`, `ScanDurationP95`, `ScanThrottles`, `SnapshotterProblems`, `DynamoThrottles` (construct IDs. CloudFormation generates the alarm names) |
 | SNS topic and subscription | SSL-only publish policy. One email subscription to `AlarmEmail` |
 | Parameter | `AlarmEmail` |
 | WAF rate rule `RemediateRateLimit` | 10 requests per 300 s per IP on paths starting with `/api/remediate`, 429 JSON (spec remediate) |
@@ -60,17 +60,17 @@ Resource policies:
 
 | On | Principal | Statement |
 |---|---|---|
-| Scan function | `cloudfront.amazonaws.com` | `lambda:InvokeFunctionUrl`, and `lambda:InvokeFunction` with `InvokedViaFunctionUrl`. Both carry `AWS:SourceArn` set to this distribution |
+| Scan function and remediate function | `cloudfront.amazonaws.com` | `lambda:InvokeFunctionUrl`, and `lambda:InvokeFunction` with `InvokedViaFunctionUrl`. Both carry `AWS:SourceArn` set to this distribution |
 | Web bucket | `cloudfront.amazonaws.com` | `s3:GetObject` on `{bucket}/*` with `AWS:SourceArn` set to this distribution. Deny any request without SSL |
 | SNS topic | anyone | Deny `sns:Publish` without SSL |
 
-No role grants `dynamodb:UpdateItem`, `DeleteItem`, `BatchWriteItem`, PartiQL writes or `dynamodb:*`. Only the scan role can read the GitHub token secret, by its exact ARN (spec hosted-plans). `infra/test/iam.test.ts` checks this on every commit.
+No role grants `dynamodb:UpdateItem`, `DeleteItem`, `BatchWriteItem`, PartiQL writes or `dynamodb:*`. Only the scan and remediate roles can read the GitHub token secret, by its exact ARN (specs hosted-plans and remediate). `infra/test/iam.test.ts` checks this on every commit.
 
-## What HP supplies
+## What the maintainer supplies
 
 | Item | Where it goes |
 |---|---|
-| The word `deploy`, typed in the session | Unlocks the Deploy section. Nothing else does |
+| The word `deploy` | Unlocks the Deploy section. Nothing else does |
 | Alarm email address | `--parameters SextonEdge-dev:AlarmEmail=<email>`. It is a stack parameter, never written into a file |
 | AWS profile for the Sexton account | `AWS_PROFILE`. Credentials come from that profile's login, never from a file in the repository |
 
@@ -78,14 +78,14 @@ No role grants `dynamodb:UpdateItem`, `DeleteItem`, `BatchWriteItem`, PartiQL wr
 
 Stop if any check fails. Each one is read-only.
 
-1. **The engine fix is on main.** Met since deploy 1 (21 Nov 2026). Kiro's `version.ts` Bugfix spec (spec engine-version) is merged into `origin/main`, and HP has merged `main` into `spec/infra`. Agents do not merge. Without the fix, both bundled Lambdas fail on load with `Cannot find module '../package.json'`.
+1. **The engine fix is on main.** Met since deploy 1 (21 Nov 2026). The `version.ts` bugfix (spec engine-version) is merged into `origin/main`, and `main` is merged into `spec/infra`. Without the fix, both bundled Lambdas fail on load with `Cannot find module '../package.json'`.
 2. **`parseApiBase` accepts `/api`.** Met since deploy 1. The cemetery-ui change is on `origin/main` and merged in. Without it, the deployed web app shows the demo but treats the live API as not configured.
 3. **Gates pass** on the commit being deployed: typecheck, lint and test.
 4. **The engine is built** (`npm run build -w @sexton/engine`). The API bundle reads the engine from `packages/engine/dist`, so a stale `dist` would bundle old engine code.
 5. **The web app is built** with `VITE_SEXTON_API=/api`.
 6. **No warnings under `--strict`.** `cdk synth --strict` succeeds, so there is no placeholder handler and no missing web build.
 7. **The bundles load.** Each bundled handler imports offline with no error at init.
-8. **CDKToolkit is present** in `us-east-1` with status `CREATE_COMPLETE` or `UPDATE_COMPLETE`. If it is absent, stop. Bootstrapping changes the account, so it waits for HP's word, and the check that it is absent is reported first.
+8. **CDKToolkit is present** in `us-east-1` with status `CREATE_COMPLETE` or `UPDATE_COMPLETE`. If it is absent, stop. Bootstrapping changes the account, so it waits for the maintainer's word, and the check that it is absent is reported first.
 9. **Lambda concurrency.** Before the first deploy, `AccountLimit.UnreservedConcurrentExecutions` in `us-east-1` is at least **113**. Lambda keeps 100 units unreserved for functions without reserved concurrency, and these functions reserve 13 (10 for scan, 1 for the snapshotter, 2 for remediate, spec remediate). On a stack that already has scan and the snapshotter, the remediate deploy needs at least 102. Source: https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html ("You can reserve up to the Unreserved account concurrency value minus 100"). Later deploys have the reservations deducted already, so the value then only needs to stay at least 100.
 10. **The diff is what you expect.** `cdk diff` shows only the intended changes. On a first deploy, every resource is new.
 
@@ -132,7 +132,7 @@ npx cdk diff --method template -a "$OUT" SextonData-dev SextonEdge-dev
 
 `--method template` compares with the deployed template and creates no change set, so the diff writes nothing to the account.
 
-### 3. Deploy (only after HP types `deploy`)
+### 3. Deploy (only after the word `deploy`)
 
 In the same shell. `$OUT` must still hold the bundles checked in step 2.
 
@@ -146,7 +146,7 @@ npx cdk deploy SextonEdge-dev -a "$OUT" --require-approval broadening \
 
 On a later deploy, leave out the `--parameters` line. CDK then keeps the stack's previous `AlarmEmail` value, and nobody types the address. Pass it only on the first deploy or to change the address.
 
-Data goes first, because Edge imports its exports. `--require-approval broadening` stops for a yes on any IAM change, and the first deploy always asks because every role is new. The warnings check already ran in step 2 with `synth --strict`. Deploying from `-a "$OUT"` uses exactly the checked templates and bundles. Then HP confirms the SNS subscription from the email AWS sends. Until it is confirmed, no alarm reaches anyone.
+Data goes first, because Edge imports its exports. `--require-approval broadening` stops for a yes on any IAM change, and the first deploy always asks because every role is new. The warnings check already ran in step 2 with `synth --strict`. Deploying from `-a "$OUT"` uses exactly the checked templates and bundles. Then the maintainer confirms the SNS subscription from the email AWS sends. Until it is confirmed, no alarm reaches anyone.
 
 ## Smoke checks after deploy
 
@@ -225,7 +225,7 @@ EXPRESS="https://$DOMAIN/api/scan?repo=https%3A%2F%2Fgithub.com%2Fexpressjs%2Fex
 
 The path without a token is proven by tests only. The live secret is never emptied for a check.
 
-Checks 14 to 19 (spec remediate) run after HP has pushed the demo repository to `hsiddhu2/sexton-demo`. Deploy 3 opened pull request #1 there with check 15. Later deploys answer `existing` while #1 stays open. Before check 15, confirm it is open: `gh pr view 1 --repo hsiddhu2/sexton-demo --json state`. If #1 is closed or merged, check 15 opens a new real pull request, so stop and ask HP first.
+Checks 14 to 19 (spec remediate) run after the demo repository is pushed to `hsiddhu2/sexton-demo`. Deploy 3 opened pull request #1 there with check 15. Later deploys answer `existing` while #1 stays open. Before check 15, confirm it is open: `gh pr view 1 --repo hsiddhu2/sexton-demo --json state`. If #1 is closed or merged, check 15 opens a new real pull request, so stop and ask the maintainer first.
 
 ```sh
 REMEDIATE_FN="$(output RemediateFunctionName)"
@@ -242,7 +242,7 @@ DEMO_REPO="https://github.com/hsiddhu2/sexton-demo"
     - Command: `remediate "$DEMO_REPO" node-sass`
     - Pass, while #1 is open: `{"status":"existing","prUrl":"https://github.com/hsiddhu2/sexton-demo/pull/1"}` and 200.
     - Pass, on the run that opens it: `{"status":"opened","prUrl":"https://github.com/hsiddhu2/sexton-demo/pull/<n>","logged":true,"reviewSites":{"posted":<n>,"dropped":0}}` and 200. On GitHub: the pull request changes package.json only, base `main`, branch `sexton/migrate-node-sass`, and has one comment that links each review site.
-    - If it answers the web page with 200 instead of JSON, Lambda refused the signature: check that the curl sent `x-amz-content-sha256` with the SHA-256 of the exact body. The `remediate` log line's `bodyHash` shows whether the header reached the function: it is not in the policy, but OAC signing may add it; record what the first deploy shows.
+    - If it answers the web page with 200 instead of JSON, Lambda refused the signature: check that the curl sent `x-amz-content-sha256` with the SHA-256 of the exact body. The `remediate` log line's `bodyHash` shows whether the header reached the function: it is not in the policy, but OAC signing may add it. Record what the first deploy shows.
 16. **The same POST again answers existing.**
     - Command: `remediate "$DEMO_REPO" node-sass`
     - Pass: `{"status":"existing","prUrl":<the same URL>}`.
@@ -279,20 +279,20 @@ Deploy 3 only: the remediate deploy moved the scan function's CloudFront origin 
 
 ## GitHub token rotation
 
-The secret `sexton/github-token-dev` holds a fine-grained token that HP created on 21 Nov 2026. It expires on 31 Jan 2027. Rotate it before then, or at once if it may have leaked. Only HP runs these commands, at a real terminal. Nobody prints or reads the value back.
+The secret `sexton/github-token-dev` holds a fine-grained token created on 21 Nov 2026. It expires on 31 Jan 2027. Rotate it before then, or at once if it may have leaked. Only the maintainer runs these commands, at a real terminal. Nobody prints or reads the value back.
 
 ```sh
 read -s SEXTON_TOKEN                       # paste the new token; nothing is echoed or kept in shell history
 aws secretsmanager put-secret-value --secret-id sexton/github-token-dev \
-  --secret-string "$SEXTON_TOKEN" --profile sandbox --region us-east-1
+  --secret-string "$SEXTON_TOKEN" --profile <profile> --region us-east-1
 unset SEXTON_TOKEN
 aws secretsmanager describe-secret --secret-id sexton/github-token-dev \
-  --profile sandbox --region us-east-1 --query 'VersionIdsToStages'   # the new version is AWSCURRENT
+  --profile <profile> --region us-east-1 --query 'VersionIdsToStages'   # the new version is AWSCURRENT
 ```
 
 Running functions keep the old token for up to 15 minutes. Then revoke the old token on GitHub. Run smoke check 13 to see a commit again.
 
-Never change the `GithubTokenSecret` resource in the CDK app. A change to it is an update CloudFormation applies to the live secret. Its description still says it is empty; that is out of date on purpose. Since spec hosted-plans, SextonData exports the secret's ARN for SextonEdge. CloudFormation will not remove that export while SextonEdge imports it.
+Never change the `GithubTokenSecret` resource in the CDK app. A change to it is an update CloudFormation applies to the live secret. Its description still says it is empty. That is out of date on purpose. Since spec hosted-plans, SextonData exports the secret's ARN for SextonEdge. CloudFormation will not remove that export while SextonEdge imports it.
 
 ## Rollback
 
@@ -300,8 +300,8 @@ Every synth or deploy below writes to `$WORK`, never into the repository.
 
 | Situation | Action |
 |---|---|
-| The first `SextonData-dev` create fails | **Stop for HP.** CloudFormation rolls back, but the retained resources stay behind under their fixed names: `sexton-snapshots-dev` and `sexton/github-token-dev`. Termination protection also blocks deleting the `ROLLBACK_COMPLETE` stack. A second deploy then fails with "already exists". Nobody deletes the table or the secret. HP decides how to clear the stack |
-| A later `SextonData-dev` update fails | CloudFormation rolls back to the previous state. Read the cause with `aws cloudformation describe-stack-events --stack-name SextonData-dev --region us-east-1 --max-items 20`, then stop for HP |
+| The first `SextonData-dev` create fails | **Stop for the maintainer.** CloudFormation rolls back, but the retained resources stay behind under their fixed names: `sexton-snapshots-dev` and `sexton/github-token-dev`. Termination protection also blocks deleting the `ROLLBACK_COMPLETE` stack. A second deploy then fails with "already exists". Nobody deletes the table or the secret. The maintainer decides how to clear the stack |
+| A later `SextonData-dev` update fails | CloudFormation rolls back to the previous state. Read the cause with `aws cloudformation describe-stack-events --stack-name SextonData-dev --region us-east-1 --max-items 20`, then stop for the maintainer |
 | A `SextonEdge-dev` deploy fails part way | CloudFormation rolls the stack back by itself. Read the cause with `aws cloudformation describe-stack-events --stack-name SextonEdge-dev --region us-east-1 --max-items 20`. Fix it and run steps 2 and 3 again |
 | A deploy succeeds, but the new code is wrong | Redeploy Edge from the last good commit: `cd "$ROOT" && git switch --detach <last-good-sha> && WORK="$(mktemp -d /tmp/sexton-deploy.XXXXXX)" && OUT="$WORK/cdk.out" && npm ci && npm run build -w @sexton/engine && VITE_SEXTON_API=/api npm run build -w @sexton/web && cd infra && npx cdk synth --strict -q -o "$OUT"`. Then run the bundle-load loop from step 2. If every line says ok, run `npx cdk deploy SextonEdge-dev -a "$OUT" --require-approval broadening --parameters SextonEdge-dev:AlarmEmail=<email>`. Data does not change. Afterwards, switch back to the branch you started on to leave the detached HEAD |
 | Take the hosted demo down | `cd "$ROOT/infra" && npx cdk destroy SextonEdge-dev -o "$WORK/destroy.out"`. This removes the distribution, the functions, WAF, the schedule and the alarms. The web bucket is retained and private. A later redeploy creates a new bucket, so delete the old one by hand when it is no longer wanted. `SextonData-dev` stays, with termination protection on it and deletion protection plus RETAIN on the snapshots table |
@@ -323,4 +323,4 @@ Superseded. Both open preconditions below have been met since deploy 1, 21 Nov 2
 - With the web app built by `VITE_SEXTON_API=/api`, `cdk synth --strict` succeeded with no warnings. It gave 4 resources in Data and 37 in Edge.
 - Loading the bundled scan handler offline failed with `Cannot find module '../package.json'` (precondition 1, open).
 - `parseApiBase` on `main` still rejects `/api` (precondition 2, open).
-- `cdk diff` against the account did not run, because the session's AWS credentials had expired. It needs HP to log in to the Sexton profile.
+- `cdk diff` against the account did not run, because the AWS credentials had expired. It needs a fresh login to the Sexton profile.
