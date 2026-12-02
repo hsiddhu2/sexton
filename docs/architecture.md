@@ -1,6 +1,6 @@
 # Sexton architecture on AWS
 
-Sexton runs as a small serverless app in one region, us-east-1. One CloudFront distribution serves the cemetery web app and the scan API from the same domain. Two Lambda functions do the work. Two DynamoDB tables hold the response cache and the snapshot history.
+Sexton runs as a small serverless app in one region, us-east-1. One CloudFront distribution serves the cemetery web app and the scan API from the same domain. Three Lambda functions do the work: scan, remediate and the snapshotter. Three DynamoDB tables hold the response cache, the snapshot history and the remediation log.
 
 This page covers release 0.1. The stacks are built, tested and deployed to us-east-1, with three handlers: scan, remediate and the snapshotter. It follows the infra spec in `.kiro/specs/infra/design.md`, which also lists the AWS documentation page behind every fact used here.
 
@@ -25,7 +25,7 @@ flowchart LR
   LOGS --> AL[Alarms] --> SNS[SNS email]
 ```
 
-There are two CloudFormation stacks. `SextonData-dev` holds the two tables and an empty Secrets Manager secret for a later spec. `SextonEdge-dev` holds everything else. Edge reads table names from Data, and Data reads nothing from Edge. So we can rebuild the edge without touching stored history.
+There are two CloudFormation stacks. `SextonData-dev` holds the three tables, `sexton-cache-dev`, `sexton-snapshots-dev` and `sexton-remediation-log-dev`, and the Secrets Manager secret that holds the fine-grained GitHub token. `SextonEdge-dev` holds everything else. Edge reads table names from Data, and Data reads nothing from Edge. So we can rebuild the edge without touching stored history.
 
 ## Web files and browser caching
 
@@ -54,17 +54,17 @@ The daily path is shorter, and it is built too. EventBridge Scheduler invokes th
 `GET /api/evidence?repo=<url>&format=json|md` runs on the same scan function, with the same role, WAF rule, cache and limits. There is no new function, table or permission. It runs the scan, then builds the pack in the engine:
 
 1. Intake also returns the `package.json` and `package-lock.json` texts it read. The API hashes them, and the policy file text when there is one, with SHA-256.
-2. The engine builds the body: scan metadata, a CycloneDX 1.5 SBOM of the direct dependencies, every package with its ten signals and their sources, the policy result, and the remediation plans and log. The pack records the commit the scan read at, or says it was not recorded when the scan read `HEAD`, and carries the scan's plans. The remediation log arrives with the remediate endpoint.
+2. The engine builds the body: scan metadata, a CycloneDX 1.5 SBOM of the direct dependencies, every package with its twelve signals and their sources, the policy result, and the remediation plans and log. The pack records the commit the scan read at, or says it was not recorded when the scan read `HEAD`, and carries the scan's plans. The remediation log comes from the remediation log table.
 3. The engine takes the RFC 8785 canonical form of the body and puts its SHA-256 in `integrity.digest`.
 4. The function returns the JSON file, or the Markdown report rendered from it, as a download. The digest also goes in the `x-sexton-evidence-digest` header. A body over 5 MiB gets 422 `evidence-too-large`.
 
-Every download runs its own scan, so the pack can differ from the scan on screen, and each download counts against the rate rule. The demo writes `evidence.json` and `evidence.md` next to `scan.json` at build time, and the header links to them.
+Every download runs its own scan, so the pack can differ from the scan on screen, and each download counts against the rate rule. The demo writes `evidence.json` and `evidence.md` next to `scan.json` at build time, and the site footer links to them.
 
 CloudFront forwards the `format` parameter to the function, so the Markdown link returns Markdown.
 
 ## Opening a pull request
 
-`POST /api/remediate` runs on its own function, `RemediateFunction`, with its own role, log group and function URL behind origin access control. CloudFront routes `/api/remediate` before `/api/*`, with caching off, and its origin request policy forwards only `content-type`. A POST through origin access control needs the SHA-256 of the body in the `x-amz-content-sha256` header on the request to CloudFront, which signs with it; the web app computes it. CloudFront does not allow that header in an origin request policy.
+`POST /api/remediate` runs on its own function, `RemediateFunction`, with its own role, log group and function URL behind origin access control. CloudFront routes `/api/remediate` before `/api/*`, with caching off, and its origin request policy forwards only `content-type`. A POST through origin access control needs the SHA-256 of the body in the `x-amz-content-sha256` header on the request to CloudFront, which signs with it. The web app computes it. CloudFront does not allow that header in an origin request policy.
 
 1. The body is `{"repo": <canonical URL>, "package": <name>}` and nothing else, at most 2 KiB. Anything else gets 400.
 2. Only a repository on the allowlist goes further. The allowlist is a constant in `infra/lib/config.ts`, today exactly `hsiddhu2/sexton-demo`. Every other repository gets 422 before any scan or GitHub request. (403 would be rewritten to the web page by the distribution's error mapping.)
@@ -132,7 +132,7 @@ Each function has its own role with inline statements only. No managed policy is
 | snapshotter role | `Query` | the `seen-by-time` index | none |
 | snapshotter role | `CreateLogStream`, `PutLogEvents` | its own log group | none |
 | scheduler role | `lambda:InvokeFunction` | the snapshotter function | none |
-| CloudFront | `lambda:InvokeFunctionUrl`, `lambda:InvokeFunction` | the scan function | this distribution only |
+| CloudFront | `lambda:InvokeFunctionUrl`, `lambda:InvokeFunction` | the scan function and the remediate function | this distribution only |
 | CloudFront | `s3:GetObject` | the web bucket | this distribution only |
 | CDK deploy handler, owned by CDK | read the CDK asset bucket, write the web bucket, `cloudfront:CreateInvalidation` | the two buckets, and `*` for invalidation | none |
 
@@ -142,13 +142,13 @@ The CDK deploy handler copies the web build into the bucket. CDK grants its inva
 
 These are estimates from public prices, not a bill.
 
-At zero traffic the demo costs about 8.40 USD a month. Almost all of that is WAF: 5 USD for the web ACL and 1 USD for each of its three rules. The Secrets Manager placeholder adds 0.40 USD.
+At zero traffic the demo costs about 9.40 USD a month. Almost all of that is WAF: 5 USD for the web ACL and 1 USD for each of its four rules. The Secrets Manager secret adds 0.40 USD.
 
-At 1000 scans a day it comes to about 15.80 USD a month. That assumes 50 dependencies per scan, 3000 different packages a day and cache items of about 6 KB after gzip.
+At 1000 scans a day it comes to about 16.80 USD a month. That assumes 50 dependencies per scan, 3000 different packages a day and cache items of about 6 KB after gzip.
 
 | Item | USD a month |
 |---|---|
-| WAF fixed | 8.00 |
+| WAF fixed | 9.00 |
 | WAF requests | 0.05 |
 | DynamoDB cache writes | 2.03 |
 | DynamoDB cache reads | 0.56 |
@@ -160,6 +160,6 @@ At 1000 scans a day it comes to about 15.80 USD a month. That assumes 50 depende
 | CloudWatch Logs | 0.90 |
 | Secrets Manager | 0.40 |
 | CloudFront, S3, SNS, alarms | 0.00, inside the free tier |
-| Total | about 15.80 |
+| Total | about 16.80 |
 
 The target in the product requirements is under 20 USD a month. The infra spec's design.md shows the working for each line.

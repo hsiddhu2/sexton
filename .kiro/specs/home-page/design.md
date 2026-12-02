@@ -29,7 +29,7 @@ Every sentence on the Home page is a Claim of copy/claims.ts, and each Claim lis
 | Possessed: "A maintainer changed, provenance regressed, an install script or a risky new dependency appeared, or the publisher changed. Fix first." | README.md's state table |
 | Alive: "None of the rules above matched." | README.md's state table: "None of the above" |
 | "… for a reviewer to check" | README.md: "lets a reviewer check it" |
-| "Property tests check the rules on 100 to 1,000 random cases each." | .kiro/steering/tech.md: numRuns 100 by default, 1000 for security invariants |
+| "Most property tests check the rules on 100 to 1,000 random cases each." | .kiro/steering/tech.md: most use numRuns 100 by default, or 1000 for security invariants |
 | The 0.1 headstone's items | README.md's 0.1 list |
 | The hero caption "The purple one is Possessed." | The Possessed colour is the canvas token `#cc79a7`, a purple |
 

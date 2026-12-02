@@ -20,7 +20,7 @@ Every tool takes `projectDir`. Pass the absolute path of the workspace root, the
 | "What should I fix first?", "How do I fix these?" | `fix_order` |
 | "Would CI pass?", "Does this meet our policy?" | `check_policy` |
 
-Start with `scan_project` for a general question. Use `explain_package` for the detail behind one row. A scan takes up to a minute. If a tool answers `scan-timeout`, wait a moment and ask again; the scan keeps running.
+Start with `scan_project` for a general question. Use `explain_package` for the detail behind one row. A scan takes up to a minute. If a tool answers `scan-timeout`, wait a moment and ask again. The scan keeps running.
 
 ## How to answer
 

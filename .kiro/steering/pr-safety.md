@@ -11,4 +11,4 @@ fileMatchPattern: ["packages/engine/src/remediation/**/*.ts", "packages/api/src/
 - Open pull requests only on repositories in the remediate allowlist. Refuse every other repository before any request.
 - Never delete a branch, including our own. A failed run leaves its branch for a person to review.
 - Record every PR in the remediation log before returning.
-- GitHub MCP in .kiro/settings/mcp.json: read tools are auto-approved; disabledTools blocks delete_repository, force_push, merge_pull_request, delete_branch, update_pull_request_branch, create_repository and fork_repository. Any other write tool asks first.
+- GitHub MCP in .kiro/settings/mcp.json: read tools are auto-approved. disabledTools blocks delete_repository, force_push, merge_pull_request, delete_branch, update_pull_request_branch, create_repository and fork_repository. Any other write tool asks first.

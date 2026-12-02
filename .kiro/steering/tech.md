@@ -5,7 +5,7 @@ inclusion: always
 
 - TypeScript 5.7.2, strict, ES2022, NodeNext modules. The workspace builds and tests on Node 22 (.nvmrc is 22, the root engines is >=22). The published npm packages, sexton and sexton-mcp, need Node 20.19.0 or later (engines >=20.19.0), because each is one bundle built for Node 20.
 - npm workspaces: packages/* and infra. Packages: engine, cli, api, web, action, mcp. The infra workspace is named sexton-infra.
-- Tests: Vitest 4.1.12. Property tests: fast-check 3.23.1, numRuns 100 default, 1000 for security invariants.
+- Tests: Vitest 4.1.12. Property tests: fast-check 3.23.1. Most use numRuns 100, the default, or 1000 for security invariants. A few use other counts, from 1 to 500.
 - Lint: ESLint 10.15.0 with typescript-eslint 8.72.2 strict. Zero warnings allowed (--max-warnings=0).
 - Web: Vite 8.3.8 and React 19.3.1. Web tests use jsdom 31.0.1, Testing Library and axe-core 4.14.1. End-to-end tests use Playwright 1.65.1.
 - API: AWS Lambda on Node.js 22 and arm64. Data: DynamoDB. Static: S3 and CloudFront. IaC: AWS CDK in TypeScript (aws-cdk-lib 2.277.0, cdk-nag 3.0.2).
@@ -32,7 +32,11 @@ inclusion: always
 - scan exits 0 once scan.json is written, whatever the policy says.
 
 ## Rules
+- Specs live in .kiro/specs. Every task names the requirements it implements.
 - No network calls in tests. Upstream responses are recorded fixtures under test/fixtures.
+- No secrets in files.
+- No push to the default branch. No merge.
+- Pure functions in packages/engine. I/O stays at the edges.
 - Pin every dependency to an exact version. No ranges.
 - No new runtime dependency without a one-line justification in the PR body.
 - ESM only. No require.

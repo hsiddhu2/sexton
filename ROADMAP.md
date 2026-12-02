@@ -10,7 +10,9 @@ Sexton is a product with a long road. Release 0.1 is the Kiroween 2026 slice. Ev
 - Policy file with four rule types and packageRules matchers
 - Remediation PRs: bump, remove, one migration (node-sass to sass)
 - Evidence pack: CycloneDX JSON SBOM, policy results, remediation log, hash
-- Cemetery UI, CLI, GitHub Action, Kiro Crew re-scan agent
+- Cemetery UI, CLI, GitHub Action
+- CLI and MCP server published to npm as `sexton` and `sexton-mcp`
+- Scheduled re-scan agent: [Sexton Vigil](https://github.com/hsiddhu2/sexton-crew), a Kiro Crew app. The [README roadmap](README.md#roadmap) says what it does.
 
 ## 0.2
 
@@ -20,7 +22,6 @@ Sexton is a product with a long road. Release 0.1 is the Kiroween 2026 slice. Ev
 - Two more migration recipes
 - Workspace scanning in the CLI
 - A time budget for the whole scan that every request fits inside
-- CLI published to npm
 
 ## 0.3
 

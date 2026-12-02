@@ -42,8 +42,8 @@ Supply-chain attacks arrive through packages that looked fine in the lockfile. T
 - **Signals.** It scores up to 300 direct dependencies per scan on twelve signals. These twelve measure the seven product signals in the roadmap, from last publish date and known advisories to maintainer change, provenance, transitive reach, a change of publisher and a newly added dependency. Every signal carries its source URL and fetch time. On `main` today.
 - **History.** It keeps a dated snapshot of each package's maintainers, install scripts and attestations. The npm packument lists each version's maintainers, publisher (`_npmUser`) and attestations, but it shows the maintainer list only as it is today and as it was at each publish, so a change between two releases leaves no trace there. A maintainer change or lost provenance is computed from the history, not from one read. The snapshot engine is on `main`, and the hosted site runs it every day.
 - **Policy.** You commit a `sexton.policy.yml` with four rule types and package matchers. Sexton evaluates it and fails CI when a rule breaks. The policy engine, `sexton check` and the GitHub Action are on `main`.
-- **Remediation pull requests.** For each dangerous package it proposes one fix: a version bump, a removal, or a migration such as node-sass to sass. The pull request carries its evidence. The plans are on `main` in the engine and the CLI. Hosted scans carry the plans too, and name the commit they read. A hosted scan makes no remove plan. A migration such as node-sass to sass still replaces the old package, and its pull request lists the places to review, or says the files were not scanned. Opening the pull request is on `main` and on the hosted site, for the demo repository `hsiddhu2/sexton-demo` only. Every other repository shows the plan and the pull request body, with no button. The hosted site needs no sign-in and never asks for a GitHub password. Sexton proposes a bump only to a version that passes its checks; otherwise it proposes no change.
-- **Evidence pack.** It writes a CycloneDX 1.5 SBOM, every signal with its source, the policy results and the remediation plans and log as one JSON file, and a Markdown report rendered from it. A SHA-256 digest over the canonical JSON body lets a reviewer check it against a digest they got separately. The digest is not a signature. On `main` today: the engine, `GET /api/evidence?repo=<url>&format=json|md`, and the demo download links in the site footer. Each hosted download runs its own scan. The hosted site serves the evidence endpoint and the footer links.
+- **Remediation pull requests.** For each dangerous package it proposes one fix: a version bump, a removal, or a migration such as node-sass to sass. The pull request carries its evidence. The plans are on `main` in the engine and the CLI. Hosted scans carry the plans too, and name the commit they read. A hosted scan makes no remove plan. A migration such as node-sass to sass still replaces the old package, and its pull request lists the places to review, or says the files were not scanned. Opening the pull request is on `main` and on the hosted site, for the demo repository `hsiddhu2/sexton-demo` only. Every other repository shows the plan and the pull request body, with no button. The hosted site needs no sign-in and never asks for a GitHub password. Sexton proposes a bump only to a version that passes its checks. Otherwise it proposes no change.
+- **Evidence pack.** It writes a CycloneDX 1.5 SBOM, every signal with its source, the policy results and the remediation plans and log as one JSON file, and a Markdown report rendered from it. A SHA-256 digest over the canonical JSON body lets a reviewer check it against a digest they got separately. The digest is not a signature. On `main` today: the engine and `GET /api/evidence?repo=<url>&format=json|md`, which runs a fresh scan for each download. In the site footer, the sample scan links to the recorded demo pack, two static files built with the sample scan. After a Live scan, the footer links call `GET /api/evidence`. The hosted site serves the evidence endpoint and the footer links.
 
 ## The five states
 
@@ -51,7 +51,7 @@ Each package gets exactly one state. The rules run in this order, and the first 
 
 | State | When |
 |---|---|
-| Possessed | A maintainer changed in the last 90 days, provenance regressed, a new install script appeared, a new dependency has an install script or was published within 7 days, or the publisher changed from a trusted publisher to a token |
+| Possessed | A maintainer changed in the last 90 days, provenance regressed, a new install script appeared in a version published in the last 90 days, a new dependency has an install script or was published within 7 days, or the publisher changed from a trusted publisher to a token |
 | Dead | The installed version is deprecated, or the last publish was more than 24 months ago and it has an advisory |
 | Haunted | It has a High or Critical advisory |
 | Restless | The last publish was more than 24 months ago, or it has a Low or Moderate advisory. Also when last publish, deprecation and advisories are all unavailable and no Possessed rule matched |
@@ -154,7 +154,7 @@ jobs:
       - uses: hsiddhu2/sexton/packages/action@02a6f2c94dc40fd0e1e6ac622cc4a9f7d18d3c94 # v0.1.0
 ```
 
-Inputs: `path` (default `.`), `comment` (default `true`), `token` (default the workflow token). On a pull request from a fork the token is read-only, so the comment is skipped with a warning and the check still decides the job. The comment is updated only when `github-actions[bot]` wrote it; with a personal token each run adds a new comment.
+Inputs: `path` (default `.`), `comment` (default `true`), `token` (default the workflow token). On a pull request from a fork the token is read-only, so the comment is skipped with a warning and the check still decides the job. The comment is updated only when `github-actions[bot]` wrote it. With a personal token each run adds a new comment.
 
 ## Ask Sexton from Kiro
 `powers/sexton` is a Kiro Power. It gives Kiro four read-only tools that answer from the same scan the CLI runs: `scan_project` (every direct dependency with its state and reason), `explain_package` (one package with every signal, its source URL and fetch time), `fix_order` (what to fix first, with the proposed plan) and `check_policy` (what `sexton check` reports, as data).
@@ -219,7 +219,8 @@ Releases are sequenced, not promised by date. Release 0.1 lists each item's stat
 - Cemetery UI, with the history scrubber and two replays. On `main`
 - CLI with scan, check and evidence. On `main`, and on npm as `sexton` since 28 November 2026
 - GitHub Action. On `main`
-- Scheduled re-scan agent that judges changes against the policy, planned
+- MCP server and Kiro Power. On `main`, and on npm as `sexton-mcp` since 28 November 2026
+- Scheduled re-scan agent: [Sexton Vigil](https://github.com/hsiddhu2/sexton-crew), a Kiro Crew app in its own repository, `hsiddhu2/sexton-crew`. Every hour it checks whether the night's round is due. The round runs the published `sexton` command, stores a dated snapshot and compares it with the last one. A Judge agent wakes only when a change matters and gives it a verdict of alarm, watch or ignore, with Sexton's source and time as proof
 
 ### 0.2
 
@@ -245,7 +246,7 @@ Releases are sequenced, not promised by date. Release 0.1 lists each item's stat
 
 ## Kiro project files
 
-Specs, each with its requirements (or bugfix), design and tasks, in `.kiro/specs/`:
+Specs, each with its requirements or bugfix, design and tasks, in `.kiro/specs/`:
 
 - `health-scoring`: the pure scoring core, signals and the state function.
 - `history-signals`: maintainers, provenance, transitive reach and the snapshot history.
@@ -267,11 +268,18 @@ Specs, each with its requirements (or bugfix), design and tasks, in `.kiro/specs
 - `cemetery-undead-fixes`: bugfix, defects in the web app and CI found after cemetery-undead-2.
 - `clean-site`: the site rebuilt around the cemetery: the header, Home with its panel and list, the drawer's tabs, the replay story, the guide, the tour, failure cards and a music slot. It removed sound, speech bubbles and the tooltip.
 - `home-page`: the product home page at `/`, the cemetery at `/cemetery` and `/scan?repo=<owner/name>` with old links forwarded, a 15-minute scan cache in the browser and Recent scans.
+- `fresh-site`: bugfix, the cache headers that let the browser show a new deploy on a normal reload.
+- `judge-path`: the first two minutes on the hosted site, which grave to fix first and why.
+- `remediation-safety`: bugfix, four defects in the remediation engine found by the gravedigger review.
+- `remediation-remove-scope`: bugfix, a remove plan never changes more than its evidence covers.
+- `submission-readiness`: the README, the judges page and two product claims brought in line with `main`.
+- `release`: the CLI and the MCP server on npm as `sexton` and `sexton-mcp`, published from GitHub Actions with provenance.
+- `request-timeout`: bugfix, a time limit on every request, retries for reads, and unknown for an unanswered write.
 
 Steering in `.kiro/steering/`:
 
-- `product.md`, `tech.md`, `structure.md`: always included; what Sexton is, how it is built, where things go.
-- `engine.md`, `web.md`, `api-etiquette.md`, `pr-safety.md`, `security-rules.md`: included when matching files are open; engine, cemetery, upstream, pull request and security rules.
+- `product.md`, `tech.md`, `structure.md`: always included. They say what Sexton is, how it is built and where things go.
+- `engine.md`, `web.md`, `api-etiquette.md`, `pr-safety.md`, `security-rules.md`: included when matching files are open. They hold the engine, cemetery, upstream, pull request and security rules.
 - `ears-authoring.md`: included on demand when writing acceptance criteria.
 
 Hooks in `.kiro/hooks/`:
@@ -282,7 +290,7 @@ Hooks in `.kiro/hooks/`:
 
 Agents in `.kiro/agents/`:
 
-- `impl.md`: the implementer for spec tasks; it runs tests, typecheck, lint and read-only commands without asking, and asks before anything else.
+- `impl.md`: the implementer for spec tasks. It runs tests, typecheck, lint and read-only commands without asking, and asks before anything else.
 - `security-reviewer.md`: read-only reviewer against the spec and the security steering.
 - `gravedigger.md`: read-only reviewer that checks a remediation plan can never make a repository worse.
 - The gravedigger agent was also run headless from the Kiro CLI: see [`build/reviews/cli-run.md`](build/reviews/cli-run.md).
@@ -292,9 +300,9 @@ Agents in `.kiro/agents/`:
 - Sexton sees what the npm registry, OSV, deps.dev and GitHub publish. It does not run or read the code inside a package. A compromise that leaves no trace in that data is not seen.
 - It scores direct dependencies only. Transitive packages count toward reach but get no state of their own.
 - It reads npm packages only. It reads a GitHub repository only when it is public. Sexton reads a repository's package.json and package-lock.json at its root. The CLI can also scan a local directory.
-- The demo scan and the two replays are recorded data, not a live scan. The replays are reconstructed from public reports.
-- The demo leaves out per-version maintainer lists. The registry's lists for semver 7.8.5 and 7.8.6 differ by one name. Recording them would make the history scrubber show semver Possessed while the scan says Alive. Until that rule is settled, the recorded data leaves both sides out.
-- The new-dependency rule has no measurement on a real repository yet. In the Express scan of 25 November 2026 no package had added a dependency.
+- The sample scan is not a live scan. It is built offline from recorded registry responses for eleven real packages, plus one made-up package, `left-padder`, whose maintainer history is invented to show a Possessed grave. The two replays are reconstructed from public reports.
+- The sample scan has no maintainer list for each version. The registry's lists for semver 7.8.5 and 7.8.6 differ by one name. With those lists, the history scrubber would show semver Possessed while the scan says Alive, so the recorded data leaves both out.
+- The new-dependency rule is tested on recorded data only. It has not yet matched a package in a real repository. In the Express scan of 25 November 2026 no package had added a dependency.
 - On the hosted site, a request that the firewall blocks, or an address that is not found, shows the general failure card, not its own card.
 
 ## Documentation
