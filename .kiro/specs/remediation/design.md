@@ -1181,7 +1181,7 @@ Items 13 (cleanLine for invalid names), 16 (migrate title), 10 (stricter log val
 
 ## Decisions made during implementation
 
-Recorded as the session protocol requires: each is the choice that keeps the smallest surface.
+Recorded here: each is the choice that keeps the smallest surface.
 
 1. **Remediation fixtures use the installed versions of `test/fixtures/packages.json`**, the same versions the demo scan scores, so one recording serves the engine tests and the demo. Besides the four packages named in the decisions (request, uuid, lodash, event-stream), the recorder also records node-sass, left-pad and colors, so every Dead package of the demo has bump data. The recorder queries OSV for every release above the installed version, a superset of the 20 candidates of any range, and the test transport answers any batch from that per-version table.
 2. **Expected plans follow the recorded data, not the first expectation, where they differ.** request 2.88.2: every one of its 126 versions is deprecated and none is above 2.88.2, so the plan is `no-safe-version` with 0 candidates (the first expectation was "the lowest safe major"). event-stream 3.3.6: 4.0.0 and 4.0.1 are not deprecated and have no advisory, so the plan bumps to 4.0.0, a Major upgrade (the first expectation was that no version is safe). uuid 9.0.1: the first non-deprecated release candidate, 11.0.0, has a Moderate advisory, so the plan bumps to 11.1.1, the first candidate that is neither deprecated nor above Low, a Major upgrade because it is outside ^9.0.1. lodash 4.17.21: 4.17.23 has a High and a Moderate advisory, 4.18.0 is deprecated, so the plan bumps to 4.18.1 in range. The reasoning is in `test/fixtures/remediation/expected-plans.md` (added with the fixtures commit).

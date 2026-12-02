@@ -16,7 +16,7 @@ It does not change packages/web/src, packages/web/e2e, the pictures in docs, the
 - **Claim B**: the statement that no open-source tool combines Sexton's parts, in any wording.
 - **Packument**: the npm registry document for one package at `https://registry.npmjs.org/<name>`, as defined in history-signals.
 - **Partial overlap**: a tool that does part of what Sexton does. This spec names three: Socket, npq and Renovate.
-- **Owned README**: README.md without the section "Try it in two minutes", which lane 1 owns, and without the section "Kiro project files", formerly "Built with Kiro", which lane 3 owns, under either name.
+- **Owned README**: README.md without the section "Try it in two minutes" and without the section "Kiro project files", formerly "Built with Kiro", under either name.
 - **Judge guide**: docs/JUDGES.md.
 - **Hosted site**: https://de1giv8lj8sfh.cloudfront.net, the CloudFront distribution that serves the web app and the API.
 - **Tracked file**: a file listed by `git ls-files` on the spec branch.
@@ -90,7 +90,7 @@ It does not change packages/web/src, packages/web/e2e, the pictures in docs, the
 4. THE function `mapWithConcurrency` and the constant `PACKAGE_CONCURRENCY` SHALL live in packages/engine/src/util/concurrency.ts, every import SHALL point there, and the public exports of `@sexton/engine` SHALL be unchanged.
 5. THE fixture recorder SHALL take the npm packument, attestations and deps.dev URLs from the engine's URL builders (`packumentUrl`, `attestationsUrl`, `dependenciesUrl`) and SHALL NOT define its own copies.
 6. THE policy file sexton.policy.yml SHALL forbid the state Haunted in its `forbid_state` rule, with the rule name updated to match, WHEN `npm run scan:self` passes with it. IF it does not pass and no fixed version is available without a new dependency, THEN THE spec SHALL leave Haunted out and SHALL record the advisory and the reason in design.md.
-7. THE 22 tasks.md files in .kiro/specs on main a01fcce SHALL keep their "Task Dependency Graph" sections exactly as they are, with none removed, changed or added, as decided at go on 25 November 2026, and design.md SHALL close the cleanup item with that reason.
+7. THE 22 tasks.md files in .kiro/specs on main a01fcce SHALL keep their "Task Dependency Graph" sections exactly as they are, with none removed, changed or added, as decided on 25 November 2026, and design.md SHALL close the cleanup item with that reason.
 8. THE function `isValidOwner` SHALL reject the reserved name `orgs`, as `parseRepoUrl` does, so that FOR ANY owner string that holds no `/` and ANY repository string that `isValidRepo` accepts, `isValidOwner(owner)` is true if and only if `parseRepoUrl("https://github.com/" + owner + "/" + repo).ok` is true (agreement).
 9. THE third line of build/reviews/05-remediation.md SHALL say "the project review rules" in place of the earlier wording.
 10. WHERE a publish record has no publisher name, THE state reason, the evidence summary and the pull request body row SHALL all show the word "unknown".
@@ -104,7 +104,7 @@ It does not change packages/web/src, packages/web/e2e, the pictures in docs, the
 1. THE spec SHALL search every Tracked file for: a tool or vendor name that does not belong to the product, its tests or its documented dependencies; a path that git ignores or a path on the owner's machine; a secret or a string shaped like one; a TODO, FIXME or XXX with no owner; and a link that does not resolve.
 2. THE spec SHALL list every finding in design.md with its path, line, kind and what was done.
 3. WHERE a finding is in a path this spec may change, THE spec SHALL fix it, or SHALL record why it stays.
-4. WHERE a finding is in a path this spec may not change, THE spec SHALL list it for the lane that owns the path.
+4. WHERE a finding is in a path this spec may not change, THE spec SHALL list it for the change that owns the path.
 5. THE spec SHALL NOT remove a line from a guard that exists to detect one of these findings, such as .gitignore, eslint.config.js, .kiro/hooks or a test that checks for a secret pattern.
 
 ### Requirement 7: Browser tests in CI

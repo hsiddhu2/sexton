@@ -10,7 +10,7 @@ Phase 2 of "Night of the Living Deps" (spec cemetery-undead-2) merged to main at
 4. **Bubble over a neighbour.** `placeBubble` (`speech/bubble-place.ts`) prefers a place clear of other graves' art but, when none is clear, uses the first place that only keeps off name labels. A Bubble beside express covered moment's ghost (visual critic, 25 Nov).
 5. **CI region.** On PR #3 the infra job failed once: `cdk synth` stopped at the us-east-1 guard of `infra/lib/config.ts` with "Sexton deploys only to us-east-1. Got region: us-west-2." (run 45662848588, job 139379910124, 25 Nov 2026 17:21 UTC). `infra/bin/sexton.ts` reads `CDK_DEFAULT_REGION`, which the CDK command fills from the runner's AWS settings, and the infra job does not set a region. A re-run passed. Setting the region on that job is approved.
 
-Paths: `packages/web`, `docs/cemetery.png`, `docs/replay-axios.png`, the README only if a picture's text changes, this folder, and `.github/workflows/ci.yml` for bug 5 only. Nothing else under `.github` changes. `packages/web/src/epitaph/epitaph.ts` and `packages/web/src/speech/bubble-table.ts` are not reformatted (another lane edits them next). No state rule, colour token, contrast test, API field or evidence field changes.
+Paths: `packages/web`, `docs/cemetery.png`, `docs/replay-axios.png`, the README only if a picture's text changes, this folder, and `.github/workflows/ci.yml` for bug 5 only. Nothing else under `.github` changes. `packages/web/src/epitaph/epitaph.ts` and `packages/web/src/speech/bubble-table.ts` are not reformatted (another change edits them next). No state rule, colour token, contrast test, API field or evidence field changes.
 
 ## Bug Analysis
 

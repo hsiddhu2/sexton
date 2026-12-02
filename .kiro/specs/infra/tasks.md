@@ -2,7 +2,7 @@
 
 ## Overview
 
-Builds the hosted side of Sexton: the DynamoDB stores, the scan API and the snapshotter in packages/api, the CDK app in infra/, CI, and the three documents. Pure modules come first, then the stores over the in-memory DynamoDB port fake, then the handlers, then the stacks and their checks, then CI and docs. Deploy is the last task and runs only after HP types `deploy` in the session.
+Builds the hosted side of Sexton: the DynamoDB stores, the scan API and the snapshotter in packages/api, the CDK app in infra/, CI, and the three documents. Pure modules come first, then the stores over the in-memory DynamoDB port fake, then the handlers, then the stacks and their checks, then CI and docs. Deploy is the last task and runs only after the word `deploy`.
 
 No test touches the network or real AWS. DynamoDB properties run against `packages/api/test/fakes/memory-dynamo.ts`. Upstream responses come from the engine's recorded fixtures through a routed fake transport. Stack tests use CDK assertions and cdk-nag on synthesised templates.
 
@@ -148,7 +148,7 @@ Ordering constraints, recorded here:
 - [x] 10. IAM and cdk-nag checks with properties 13 and 14
   - _Requirements: 8.1, 8.2, 8.3, 9.4, 9.6, 10.3, 10.4_
   - [x] 10.1 Implement infra/lib/nag-suppressions.ts and apply it in bin/sexton.ts
-    - The table from design.md "cdk-nag suppressions", applied with cdk-nag 3's `Validations.of(construct).acknowledge`, one acknowledgement per finding ID. Run a real `cdk synth` with cdk-nag once; any rule that fires and is not in the table is fixed, or left for HP to decide if it cannot be fixed.
+    - The table from design.md "cdk-nag suppressions", applied with cdk-nag 3's `Validations.of(construct).acknowledge`, one acknowledgement per finding ID. Run a real `cdk synth` with cdk-nag once; any rule that fires and is not in the table is fixed, or left for the maintainer to decide if it cannot be fixed.
     - _Requirements: 10.3, 10.4_
   - [x] 10.2 Write infra/test/iam.test.ts
     - Property 13 (IAM policy shape) as an example test over every policy-bearing resource in both templates, with the BucketDeployment invalidation statement and the log group `Arn` attributes (which end in `:*`) as the only allow-listed wildcards, each rendered and checked to hold exactly one `:*`, never `:*:`, and to cover a Lambda stream ARN, matched on exact action sets. Also asserts no role reads the GitHub token secret and no managed policy ARN is attached to the scan or snapshotter role.

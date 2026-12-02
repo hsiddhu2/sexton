@@ -64,17 +64,17 @@ Gets the repository ready for judges on 2 December 2026: two claims corrected, t
   - [x] 5.3 Haunted and the matching rule name in sexton.policy.yml, the self-policy test, and `npm run scan:self` with its result recorded, or the documented reason to leave it out
     - _Requirements: 5.6_
 
-  - [x] 5.4 Close the Task Dependency Graph item: the 22 tasks.md files keep their graph sections exactly as they are, none removed and none added (decided at go); confirm with a diff against main
+  - [x] 5.4 Close the Task Dependency Graph item: the 22 tasks.md files keep their graph sections exactly as they are, none removed and none added (decided 25 November 2026); confirm with a diff against main
     - _Requirements: 5.7_
 
 - [x] 6. Sweep
   - Notes: 36 private-path mentions reworded in 20 files, review records included, each still saying what happened. No secret, no TODO, no dead link apart from the repository URL while it is private.
-  - Every tracked file: tool or vendor names, private paths, secrets, TODO with no owner, links that do not resolve (relative links by file, absolute links by a request). Fix what is in this spec's paths, list the rest for its lane, keep every guard. Reword every private-path mention, review records under build/reviews included, without changing what any record says happened.
+  - Every tracked file: tool or vendor names, private paths, secrets, TODO with no owner, links that do not resolve (relative links by file, absolute links by a request). Fix what is in this spec's paths, list the rest for the change that owns it, keep every guard. Reword every private-path mention, review records under build/reviews included, without changing what any record says happened.
   - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
 
 - [x] 7. Browser tests in CI
   - Notes: actions/cache v6.1.0 at 55cc8345863c7cc4c66a329aec7e433d2d1c52a9. The suite passed on the Mac apart from two tests that lost the preview server under load, which passed on a rerun. The job itself is proved by its first CI run on push.
-  - Look up the actions/cache release SHA and record it with its tag. Run the job's commands in a clean clone first. Only the new job changes under .github. List .kiro/steering/structure.md for lane 3.
+  - Look up the actions/cache release SHA and record it with its tag. Run the job's commands in a clean clone first. Only the new job changes under .github. List .kiro/steering/structure.md for another change.
   - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
 
 - [x] 8. Licence and About

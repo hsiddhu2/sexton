@@ -1,5 +1,5 @@
 # Implementation Plan
-Run the exploration tests on the UNFIXED stack and loader before any fix. No network and no AWS in tests. `GithubTokenSecret` and the Data stack must not change. No IAM change. Do not deploy: deploy 5 waits for the word to deploy, and may be held until lane 1's branch is on main.
+Run the exploration tests on the UNFIXED stack and loader before any fix. No network and no AWS in tests. `GithubTokenSecret` and the Data stack must not change. No IAM change. Do not deploy: deploy 5 waits for the word to deploy, and may be held until another change is on main.
 - [x] 1. Write bug condition exploration tests
   - **Property 1: Bug Condition** - Unhashed web paths are sent no-cache
   - **Property 2: Fix Checking** - Hashed assets are sent immutable

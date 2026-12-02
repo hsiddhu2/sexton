@@ -8,7 +8,7 @@ This spec implements R-SN-1 (scheduled daily job), R-SN-2 and R-SN-3 in producti
 
 The spec was written Design-First. design.md came first and records every AWS fact with its documentation URL. This document states the behaviour design.md must deliver.
 
-Three points need review. First, the default CloudFront certificate uses the TLSv1 security policy, so "TLS 1.2 minimum with the default certificate" cannot be met; HP decided to keep the default certificate with HSTS for 0.1, and Requirement 5.8 states what is met. Second, IAM cannot stop PutItem from replacing an item, so the append-only rule (R-SN-2) is met by IAM together with a conditional write (Requirement 3.6 and 8.2). Third, the API returns 422, not 404, for a repository without `package.json`, because the distribution maps 404 to the web app's `index.html` (Requirement 4.4).
+Three points need review. First, the default CloudFront certificate uses the TLSv1 security policy, so "TLS 1.2 minimum with the default certificate" cannot be met; the decision is to keep the default certificate with HSTS for 0.1, and Requirement 5.8 states what is met. Second, IAM cannot stop PutItem from replacing an item, so the append-only rule (R-SN-2) is met by IAM together with a conditional write (Requirement 3.6 and 8.2). Third, the API returns 422, not 404, for a repository without `package.json`, because the distribution maps 404 to the web app's `index.html` (Requirement 4.4).
 
 This spec does NOT change `packages/engine`, `packages/web`, `packages/api/src/contract.ts` or any Kiro-owned file. It does NOT add API Gateway, a custom domain, a second stage, private repositories, remediation pull requests, the CLI, a deploy from CI, or any reader of the GitHub token secret.
 
@@ -52,7 +52,7 @@ This spec does NOT change `packages/engine`, `packages/web`, `packages/api/src/c
 
 ### Requirement 1: App, stacks and region
 
-**User Story:** As HP, I want one CDK app with two named stacks in us-east-1, so that data outlives the edge and nothing can be deployed to another region by mistake.
+**User Story:** As the maintainer, I want one CDK app with two named stacks in us-east-1, so that data outlives the edge and nothing can be deployed to another region by mistake.
 
 #### Acceptance Criteria
 
@@ -114,7 +114,7 @@ This spec does NOT change `packages/engine`, `packages/web`, `packages/api/src/c
 
 ### Requirement 5: Edge
 
-**User Story:** As HP, I want the public endpoint reachable only through CloudFront and WAF, so that abuse is limited at the edge and the function cannot be called directly.
+**User Story:** As the maintainer, I want the public endpoint reachable only through CloudFront and WAF, so that abuse is limited at the edge and the function cannot be called directly.
 
 #### Acceptance Criteria
 
@@ -131,7 +131,7 @@ This spec does NOT change `packages/engine`, `packages/web`, `packages/api/src/c
 
 ### Requirement 6: Observability
 
-**User Story:** As HP, I want one structured log line per upstream request and a correlation ID on every line, so that I can follow a slow or failed scan without logging anything sensitive (N-5).
+**User Story:** As the maintainer, I want one structured log line per upstream request and a correlation ID on every line, so that I can follow a slow or failed scan without logging anything sensitive (N-5).
 
 #### Acceptance Criteria
 
@@ -168,7 +168,7 @@ This spec does NOT change `packages/engine`, `packages/web`, `packages/api/src/c
 
 ### Requirement 9: Alarms and secrets
 
-**User Story:** As HP, I want to be told by email when the hosted demo is failing, and a place ready for the GitHub token, with no secret in code.
+**User Story:** As the maintainer, I want to be told by email when the hosted demo is failing, and a place ready for the GitHub token, with no secret in code.
 
 #### Acceptance Criteria
 
@@ -181,7 +181,7 @@ This spec does NOT change `packages/engine`, `packages/web`, `packages/api/src/c
 
 ### Requirement 10: Cost and checks
 
-**User Story:** As HP, I want the demo to stay inside the free tier plus under 20 USD a month and to pass cdk-nag, so that it is cheap and defensible (N-6, N-1).
+**User Story:** As the maintainer, I want the demo to stay inside the free tier plus under 20 USD a month and to pass cdk-nag, so that it is cheap and defensible (N-6, N-1).
 
 #### Acceptance Criteria
 
