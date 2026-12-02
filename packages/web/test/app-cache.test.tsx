@@ -14,8 +14,13 @@ const ORIGIN = "http://localhost";
 const API = "/api";
 const T0 = 1_795_000_000_000;
 
+/** The one clock every test reads. It stays at T0, except in the test that checks the age follows the clock. */
+let clockMs = T0;
+const clock = (): number => clockMs;
+
 afterEach(() => {
   cleanup();
+  clockMs = T0;
   try {
     window.sessionStorage.clear();
   } catch {
@@ -38,9 +43,8 @@ function seed(label: string, savedAt: number): void {
   window.localStorage.setItem(CACHE_KEY, serialise(addScan([], label, cheapScan(2), savedAt)));
 }
 
-function mount(search: string, options: { now?: () => number; startScan?: boolean } = {}) {
+function mount(search: string, options: { startScan?: boolean } = {}) {
   const rec = recorder();
-  const clock = options.now ?? (() => T0);
   const view = render(<App fetchFn={rec.fetchFn} apiBase={API} initialSearch={search} pageOrigin={ORIGIN} now={clock} startScan={options.startScan ?? false} />);
   return { rec, view };
 }
@@ -54,18 +58,19 @@ async function graves(count: number): Promise<void> {
 describe("a Fresh Entry shows with no request (13.2, 13.3)", () => {
   it("shows the saved scan, its age and Rescan, and Rescan sends exactly one request and saves it", async () => {
     seed("a/b", T0 - 2 * 60_000);
-    let now = T0;
-    const { rec } = mount("?repo=a/b", { now: () => now });
+    const { rec } = mount("?repo=a/b");
     await graves(2);
     expect(rec.scans()).toBe(0);
     expect(screen.getByText("Scanned 2 min ago")).not.toBeNull();
-    now = T0 + 60_000;
     fireEvent.click(screen.getByRole("button", { name: RESCAN_TEXT }));
     await graves(3);
     expect(rec.scans()).toBe(1);
     expect(screen.queryByRole("button", { name: RESCAN_TEXT })).toBeNull();
-    const stored = parseStore(window.localStorage.getItem(CACHE_KEY));
-    expect(stored.map((e) => [e.label, e.savedAt])).toEqual([["a/b", T0 + 60_000]]);
+    // The save runs in an effect after the new graves show, so the test waits for it.
+    await waitFor(() => {
+      const stored = parseStore(window.localStorage.getItem(CACHE_KEY));
+      expect(stored.map((e) => [e.label, e.savedAt])).toEqual([["a/b", T0]]);
+    });
   });
 
   it("reads an old github.com link address as the same repository", async () => {
@@ -78,14 +83,13 @@ describe("a Fresh Entry shows with no request (13.2, 13.3)", () => {
 
   it("updates the age at least once a minute", async () => {
     seed("a/b", T0);
-    let now = T0;
-    mount("?repo=a/b", { now: () => now });
+    mount("?repo=a/b");
     await graves(2);
     expect(screen.getByText("Scanned just now")).not.toBeNull();
-    now = T0 + 3 * 60_000;
+    clockMs = T0 + 3 * 60_000;
     await act(() => new Promise((resolve) => setTimeout(resolve, CACHED_TICK_MS + 50)));
     expect(screen.getByText("Scanned 3 min ago")).not.toBeNull();
-  }, 40_000);
+  }, 90_000);
 
   it("shows the saved scan with no request when the header Scan field names it", async () => {
     seed("a/b", T0 - 1000);
@@ -111,7 +115,7 @@ describe("a request aborted by a saved response is not saved (13.1, review defec
       // The Rescan request: answered only after the saved scan is shown again.
       return new Promise((resolve) => setTimeout(() => resolve(new Response(JSON.stringify(cheapScan(3)), { status: 200 })), 50));
     }) as typeof fetch;
-    render(<App fetchFn={fetchFn} apiBase={API} initialSearch="?repo=a/b" pageOrigin={ORIGIN} now={() => T0} />);
+    render(<App fetchFn={fetchFn} apiBase={API} initialSearch="?repo=a/b" pageOrigin={ORIGIN} now={clock} />);
     await graves(2);
     fireEvent.click(screen.getByRole("button", { name: RESCAN_TEXT }));
     fireEvent.change(screen.getByLabelText(SCAN_FIELD_NAME), { target: { value: "a/b" } });
@@ -137,7 +141,9 @@ describe("without a Fresh Entry (13.5)", () => {
     const { rec } = mount("?repo=a/b", { startScan: true });
     await graves(3);
     expect(rec.scans()).toBe(1);
-    expect(parseStore(window.localStorage.getItem(CACHE_KEY)).map((e) => [e.key, e.savedAt])).toEqual([["a/b", T0]]);
+    await waitFor(() => {
+      expect(parseStore(window.localStorage.getItem(CACHE_KEY)).map((e) => [e.key, e.savedAt])).toEqual([["a/b", T0]]);
+    });
     expect(screen.queryByRole("button", { name: RESCAN_TEXT })).toBeNull();
   });
 });

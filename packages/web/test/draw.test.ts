@@ -489,14 +489,12 @@ describe("Feature: cemetery-time, Property 2: Painter call discipline for tufts 
           const extra = plan.groundHeight - plan.height >= 10 ? 1 : 0;
           const perLine = plan.scenery.grass.reduce((sum, t) => sum + t.rects.length, 0);
           expect(tufts).toHaveLength((plan.rows + extra) * perLine);
-          for (const { c, i } of tufts) {
+          // Each misplaced tuft is gathered and checked once per case: an expect call per tuft made the test slow.
+          const misplaced = tufts.filter(({ c, i }) => {
             const [x, y, w, h] = c.args as [number, number, number, number];
-            expect(i).toBeGreaterThan(fogIdx);
-            expect(w).toBe(1);
-            expect(y + h).toBeLessThanOrEqual(plan.groundHeight);
-            expect(x).toBeGreaterThanOrEqual(0);
-            expect(x).toBeLessThanOrEqual(plan.width - 1);
-          }
+            return !(i > fogIdx && w === 1 && y + h <= plan.groundHeight && x >= 0 && x <= plan.width - 1);
+          });
+          expect(misplaced.map(({ c, i }) => [i, ...c.args])).toEqual([]);
           expect(log.calls.filter((c) => c.method === "fillRect" && (c.args[1] as number) < 80 && c.args[2] === 1 && c.args[3] !== 1)).toHaveLength(0);
           const p = PALETTE[theme];
           expect(log.assigned.filter((a) => a.prop === "fillStyle" && (a.value === p.grassDark || a.value === p.grassLight))).toHaveLength(2);

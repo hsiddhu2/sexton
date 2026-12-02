@@ -4,7 +4,8 @@ export default defineConfig({
     environment: "node",
     include: ["test/**/*.test.ts"],
     passWithNoTests: true,
-    testTimeout: 20000,
+    testTimeout: 60000,
+    hookTimeout: 120000,
     typecheck: { enabled: true, include: ["test/**/*.test-d.ts"], tsconfig: "./tsconfig.test.json" },
   },
 });

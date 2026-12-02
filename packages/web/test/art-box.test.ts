@@ -236,13 +236,17 @@ describe("Feature: cemetery-undead-fixes, Property 2: Part boxes hold every mark
         fc.constantFrom(...PROBE_SCALES),
         fc.integer({ min: 0, max: 24_000 }),
         (shape, scale, nowMs) => {
+          // Each point outside the Part boxes is gathered and checked once per case: an expect call per point made the
+          // test slow on a loaded machine.
+          const outside: string[] = [];
           for (const m of probeMarks({ shape, scale, ghostPhase: null, marker: false, burial: null }, nowMs)) {
             const g = m.grow;
-            for (const [px, py] of m.poly) for (const dx of [-g, 0, g]) for (const dy of [-g, 0, g]) expect(inParts(shape, px + dx, py + dy), `${shape} ${String(px)},${String(py)}`).toBe(true);
+            for (const [px, py] of m.poly) for (const dx of [-g, 0, g]) for (const dy of [-g, 0, g]) if (!inParts(shape, px + dx, py + dy)) outside.push(`${String(px + dx)},${String(py + dy)}`);
             for (let x = Math.ceil(m.box.minX); x <= m.box.maxX; x += 2) {
-              for (let y = Math.ceil(m.box.minY); y <= m.box.maxY; y += 2) if (inPolygon(x, y, m.poly)) expect(inParts(shape, x, y), `${shape} ${String(x)},${String(y)}`).toBe(true);
+              for (let y = Math.ceil(m.box.minY); y <= m.box.maxY; y += 2) if (inPolygon(x, y, m.poly) && !inParts(shape, x, y)) outside.push(`${String(x)},${String(y)}`);
             }
           }
+          expect(outside, shape).toEqual([]);
         },
       ),
       { numRuns: NUM_RUNS },

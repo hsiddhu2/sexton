@@ -28,13 +28,14 @@ describe("Feature: clean-site, the fit scale and the front-first layout (15.3)",
           const plan = planScene({ packages, width, theme: "dark", selectedIndex: null, ghostPhase: 0, fitHeight: fit, frontFirst });
           const front = plan.graves.find((g) => TIER_OF[g.state] === "front");
           const scale = front === undefined ? null : front.rect.w / 192;
-          for (const g of plan.graves) {
+          // Each failing grave and pair is gathered and checked once per case: an expect call per grave and per pair
+          // made the test slow on a loaded machine.
+          const badGraves = plan.graves.filter((g) => {
             const tier = TIER_OF[g.state];
-            if (front !== undefined) expect(Math.abs(g.rect.w - Math.round(front.rect.w * TIER_SCALE[tier]))).toBeLessThanOrEqual(1);
-            expect(g.rect.x).toBeGreaterThanOrEqual(0);
-            expect(g.rect.x + g.rect.w).toBeLessThanOrEqual(Math.max(224, width));
-            expect(g.rect.y).toBeGreaterThanOrEqual(plan.scenery.skyHeight);
-          }
+            const scaled = front === undefined || Math.abs(g.rect.w - Math.round(front.rect.w * TIER_SCALE[tier])) <= 1;
+            return !(scaled && g.rect.x >= 0 && g.rect.x + g.rect.w <= Math.max(224, width) && g.rect.y >= plan.scenery.skyHeight);
+          });
+          expect(badGraves.map((g) => g.index)).toEqual([]);
           if (scale !== null) expect(scale).toBeGreaterThanOrEqual(MIN_FIT_SCALE - 0.01);
           const n = plan.graves.length;
           for (let i = 1; i < n; i += 1) {
@@ -49,9 +50,11 @@ describe("Feature: clean-site, the fit scale and the front-first layout (15.3)",
             expect(RANK[ta]).toBeGreaterThanOrEqual(RANK[tb]);
           }
           const limit = Math.min(n, 61);
+          const overlapping: [number, number][] = [];
           for (let i = 0; i < limit; i += 1) {
-            for (let j = i + 1; j < n; j += 1) expect(overlap(plan.graves[i]?.rect as Rect, plan.graves[j]?.rect as Rect)).toBe(false);
+            for (let j = i + 1; j < n; j += 1) if (overlap(plan.graves[i]?.rect as Rect, plan.graves[j]?.rect as Rect)) overlapping.push([i, j]);
           }
+          expect(overlapping).toEqual([]);
         },
       ),
       { numRuns: 100 },
@@ -103,7 +106,7 @@ describe("Feature: clean-site, the fit scale and the front-first layout (15.3)",
     expect(b.graves.map((g) => g.rect)).toEqual(a.graves.map((g) => g.rect));
   });
 
-  // Spec clean-site, 3.29 (owner decision, 27 Nov): the floor is 0.4 in the Wide and Middle layouts, so short laptop
+  // Spec clean-site, 3.29 (decided 27 Nov): the floor is 0.4 in the Wide and Middle layouts, so short laptop
   // screens fit the demo; the Narrow layout keeps 0.6.
   it("fits the demo below the old floor of 0.6 in short Scenes, and never under the new floor", () => {
     expect(MIN_FIT_SCALE).toBe(0.4);
