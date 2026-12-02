@@ -82,6 +82,7 @@ This spec does NOT publish to npm, add the remediation executor or `POST /api/re
 5. FOR a Repository target, THE CLI SHALL use `intakeRepoWithManifests` and `fetchPolicyText` and SHALL pass no File source.
 6. IF `--repo` is given with a Repository target or is not a GitHub repository URL, THEN THE CLI SHALL return 2 with a fixed Error line.
 7. THE CLI SHALL never write through a symbolic link: IF an output path is an existing symbolic link or an existing entry that is not a regular file, THEN the write SHALL fail and THE CLI SHALL return 2.
+8. WHEN the folder of an output path does not exist, THE CLI SHALL create it, with any missing parent folder, and then write. IF the folder cannot be created or the file cannot be written, THEN THE CLI SHALL return 2 with "could not write" and the path as typed: the `--out` or `--summary` value, or for `evidence` the `--out-dir` value followed by the file name. Added for release 0.1.1.
 
 ### Requirement 5: Working-tree source
 

@@ -1,7 +1,7 @@
 {
   "name": "@sexton/cli",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Sexton command line: scan, check and evidence.",
   "license": "Apache-2.0",
   "type": "module",
@@ -11,7 +11,7 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "dependencies": {
-    "@sexton/engine": "0.2.0"
+    "@sexton/engine": "0.2.1"
   },
   "scripts": {
     "build": "tsc -b",

@@ -1,7 +1,7 @@
 {
   "name": "@sexton/mcp",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Sexton MCP server: ask about the dependencies of the open project from Kiro. Read-only.",
   "license": "Apache-2.0",
   "type": "module",
@@ -13,8 +13,8 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",
-    "@sexton/cli": "0.1.0",
-    "@sexton/engine": "0.2.0"
+    "@sexton/cli": "0.1.1",
+    "@sexton/engine": "0.2.1"
   },
   "scripts": {
     "build": "tsc -b",

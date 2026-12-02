@@ -28,7 +28,7 @@ describe("Feature: release, Property 1: the tag of the packages passes the relea
   });
 
   it("rejects every other tag, near misses included", () => {
-    const near = fc.constantFrom("v0.1.1", "v0.2.0", "v1.1.0", "0.1.0", "v0.1", "v0.1.0-rc.1", "v01.1.0", "v0.01.0", "V0.1.0", " v0.1.0", "v0.1.0 ", "v0.1.0\n");
+    const near = fc.constantFrom("v0.1.2", "v0.2.0", "v1.1.0", "0.1.0", "v0.1", "v0.1.0-rc.1", "v01.1.0", "v0.01.0", "V0.1.0", " v0.1.0", "v0.1.0 ", "v0.1.0\n");
     fc.assert(
       fc.property(fc.oneof(near, fc.string({ maxLength: 20 })), (tag) => {
         fc.pre(tag !== tagOf());

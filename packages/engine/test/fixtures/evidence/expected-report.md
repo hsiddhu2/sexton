@@ -2,7 +2,7 @@
 
 ## Integrity
 
-- Digest: `212bb42bab4b875d0cdbf747878f22e756a5f37eaa24a61c9ad3f0382ed37a5c`
+- Digest: `5405ee7160ac89b17e9382712d6d4e0107fc3bd6ce0964b05c265003b4d87060`
 - Algorithm: `SHA-256` over the `RFC 8785` canonical form of `body`, UTF-8 encoded
 
 This digest shows an edit only to a reviewer who got it from somewhere else. It is not a signature.
@@ -14,7 +14,7 @@ To check it, run `jq -cjS .body <evidence JSON file> | shasum -a 256` and compar
 - Repository: `https://github.com/sexton-demo/fixture`
 - Commit: not recorded (`commit not recorded, the scan read the default branch head`)
 - Generated at: `2026-11-12T00:00:00.000Z`
-- Engine version: `0.2.0`
+- Engine version: `0.2.1`
 - Policy: version 1, source `default`, digest none
 - package.json digest: not recorded
 - package-lock.json digest: not recorded
@@ -269,7 +269,7 @@ Advisories:
 ## SBOM
 
 - Spec version: `1.5`
-- Serial number: `urn:uuid:53ba4171-321e-81f4-8d6e-9720275e7ae4`
+- Serial number: `urn:uuid:63a99e70-0d30-8704-a2ed-6f6ef3a60f25`
 - Components: 11
 
 - `pkg:npm/colors@1.4.0`

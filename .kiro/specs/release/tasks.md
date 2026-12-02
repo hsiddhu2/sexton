@@ -68,3 +68,9 @@ Prepares release 0.1: two npm packages, `sexton` and `sexton-mcp`, each one bund
   - [ ] 9.2 Owner steps for the MCP Registry, in design.md
     - `mcp-publisher validate`, `login github`, `publish`, search check.
     - _Requirements: 4.5_
+- [ ] 10. Release 0.1.1
+  - [x] 10.1 Versions, docs and rehearsal
+    - `sexton` and `sexton-mcp` to 0.1.1, the engine to 0.2.1, the golden evidence files, the Power's server file, the README and the release notes. The rehearsal publishes nothing.
+    - _Requirements: 2.1, 2.6, 3.5, 4.3, 5.1, 6.1_
+  - [ ] 10.2 Tag `v0.1.1` (owner)
+    - _Requirements: 3.1, 3.6_

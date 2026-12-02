@@ -1,4 +1,4 @@
-// sexton evidence and sexton evidence --verify. Spec: .kiro/specs/cli-and-action, Requirement 8 (R-CL-3).
+// sexton evidence and sexton evidence --verify. Spec: .kiro/specs/cli-and-action, Requirements 4.8, 8 (R-CL-3).
 
 import { buildEvidencePack, renderEvidenceMarkdown, serialiseEvidencePack, sha256HexOfText, verifyEvidencePack } from "@sexton/engine";
 import { resolveTarget, runScanPipeline } from "../compose.js";
@@ -38,7 +38,8 @@ export async function evidenceCommand(target: string | undefined, repo: string |
     [PACK_FILE, serialiseEvidencePack(built.pack)],
     [REPORT_FILE, renderEvidenceMarkdown(built.pack)],
   ] as const) {
-    if (!(await deps.files.writeText(deps.resolvePath(dir, name), text))) return writeLines(deps.stderr, [couldNotWrite(name)], 2);
+    const shown = outDir === undefined ? name : `${outDir.replace(/\/+$/, "")}/${name}`;
+    if (!(await deps.files.writeText(deps.resolvePath(dir, name), text))) return writeLines(deps.stderr, [couldNotWrite(safe(shown))], 2);
   }
   return writeLines(deps.stdout, [`wrote ${PACK_FILE} and ${REPORT_FILE}`, `digest ${built.pack.integrity.digest}`], 0);
 }

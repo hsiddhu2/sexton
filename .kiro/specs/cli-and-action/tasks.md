@@ -54,3 +54,7 @@ Adds the `sexton` CLI (scan, check, evidence, verify) and a composite GitHub Act
 - [x] 10. Close
   - Run the built CLI by hand against this repository and against expressjs/express; root gates; independent reviews before each commit in build/reviews/09-cli-and-action.md; merge to main with --no-ff.
   - _Requirements: 6.1, 7.2_
+
+- [x] 11. Output folders (release 0.1.1)
+  - file-port.ts creates a missing output folder with its parents. commands/evidence.ts names the `--out-dir` value as typed plus the file when a write fails. Tests in ports.test.ts and commands.test.ts: a missing folder, a nested missing folder, a folder path that is a file, and scan and check into a missing folder.
+  - _Requirements: 4.7, 4.8, 6.2, 7.3, 8.1_
