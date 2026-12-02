@@ -20,4 +20,6 @@ Checked by hand on 21 Nov 2026:
 
 Regenerated on 25 Nov 2026 for spec new-signals (engine 0.2.0): each package gains the publisherChange and newDependency rows. Every recorded publisher is the same as on its Earlier version; node-sass 7.0.3 adds npmlog and request, both old and without an install script; event-stream has no Earlier version. No state changed. The digest is now `212bb42b…`, checked the same way with jq.
 
+Regenerated on 1 Dec 2026 for engine 0.2.1. Only the engine version changed, and with it the SBOM serial number and the digest, now `5405ee71…`. A rewrite with the engine at 0.2.0 gives the earlier files byte for byte.
+
 The files embed `ENGINE_VERSION`, so a version bump changes both. Rewrite them with `SEXTON_WRITE_GOLDEN=1 npx vitest run test/evidence/golden.test.ts` and check the diff by hand.

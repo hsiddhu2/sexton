@@ -6,7 +6,7 @@
       "commit": null,
       "commitNote": "commit not recorded, the scan read the default branch head",
       "generatedAt": "2026-11-12T00:00:00.000Z",
-      "engineVersion": "0.2.0",
+      "engineVersion": "0.2.1",
       "policy": {
         "version": 1,
         "source": "default",
@@ -32,7 +32,7 @@
       "bomFormat": "CycloneDX",
       "specVersion": "1.5",
       "version": 1,
-      "serialNumber": "urn:uuid:53ba4171-321e-81f4-8d6e-9720275e7ae4",
+      "serialNumber": "urn:uuid:63a99e70-0d30-8704-a2ed-6f6ef3a60f25",
       "metadata": {
         "timestamp": "2026-11-12T00:00:00.000Z",
         "tools": {
@@ -40,7 +40,7 @@
             {
               "type": "application",
               "name": "sexton",
-              "version": "0.2.0",
+              "version": "0.2.1",
               "externalReferences": [
                 {
                   "type": "vcs",
@@ -1716,6 +1716,6 @@
   "integrity": {
     "algorithm": "SHA-256",
     "canonicalization": "RFC 8785",
-    "digest": "212bb42bab4b875d0cdbf747878f22e756a5f37eaa24a61c9ad3f0382ed37a5c"
+    "digest": "5405ee7160ac89b17e9382712d6d4e0107fc3bd6ce0964b05c265003b4d87060"
   }
 }

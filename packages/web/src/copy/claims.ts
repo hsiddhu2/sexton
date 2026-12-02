@@ -82,7 +82,7 @@ const DEFS = {
       "runs `sexton check` on your checkout, writes the job summary and posts one summary comment on the pull request.",
       "Sexton evaluates it and fails CI when a rule breaks.",
       "the command line, with the `sexton` command.",
-      "Release 0.1.0 put two packages on npm:",
+      "Release 0.1.1 is on npm as two packages:",
     ],
   },
   "guide.answer.proof": {

@@ -1,10 +1,10 @@
-// The real File port. Spec: .kiro/specs/cli-and-action, Requirements 4.1, 4.7, 8.3.
+// The real File port. Spec: .kiro/specs/cli-and-action, Requirements 4.1, 4.7, 4.8, 8.3.
 // Root files: a plain file only, never a symbolic link. Reads stop at maxBytes + 1 whatever stat said. Writes never
-// follow a link (O_NOFOLLOW) and refuse anything but a regular file.
+// follow a link (O_NOFOLLOW) and refuse anything but a regular file. A missing output folder is created first.
 
 import { constants } from "node:fs";
-import { lstat, open } from "node:fs/promises";
-import { join } from "node:path";
+import { lstat, mkdir, open } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import type { FilePort, ReadOutcome } from "./deps.js";
 
 const DECODER_OPTIONS = { fatal: true } as const;
@@ -59,6 +59,7 @@ export const nodeFilePort: FilePort = {
     }
     let handle;
     try {
+      await mkdir(dirname(path), { recursive: true });
       handle = await open(path, constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW, 0o644);
     } catch {
       return false;

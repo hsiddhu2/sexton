@@ -1,6 +1,6 @@
 # Sexton: a guide for judges
 
-One page. Everything named here is on `main`. The hosted site is deployed by hand, so it can lag `main`. It was last deployed on 28 November 2026. Release 0.1.0 of the CLI and the MCP server is on npm.
+One page. Everything named here is on `main`. The hosted site is deployed by hand, so it can lag `main`. It was last deployed on 28 November 2026. Release 0.1.1 of the CLI and the MCP server is on npm.
 
 ## Open
 

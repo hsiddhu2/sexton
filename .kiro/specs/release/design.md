@@ -240,6 +240,38 @@ First review, of the layout with three scoped packages, found no defect. Its not
 
 Second review, of the two-package layout. One defect, fixed: `build-release.mjs --out` with no value resolved to the current directory, whose `sexton` folder it would then empty (from the parent of this repository, the repository itself). It now exits 2 on a missing, empty or flag-like `--out`, or any other argument, and a test runs those cases from a folder and checks nothing was removed. Notes applied: the release check also rejects a `scripts` key (no lifecycle script may run in the publish job) and an extra bin. The licence and NOTICE file is picked the same way on every platform (shortest name, then code unit order) and a `license` object prints its type. The notices say "unmodified apart from bundling". A blank line before and after the new paragraph in CREDITS.md. Notes kept: the workflow-level `id-token: write` (Requirement 3.2). `npm view` under setup-node's placeholder token was checked by the first review and reports a missing version as exit 1, and a failure of `npm view` fails safe, because `npm publish` refuses an existing version.
 
+## Release 0.1.1 (1 Dec 2026)
+
+Release 0.1.1 brings spec request-timeout to npm. Every request now has a time limit. A read is tried again after a failed connection or a timeout. A write that gets no answer is reported as unknown. It also brings spec cli-and-action Requirement 4.8: `scan --out`, `check --summary` and `evidence --out-dir` create a missing output folder, with its parents. When `evidence` cannot write, it names the `--out-dir` value as typed plus the file.
+
+Versions:
+
+- `sexton` and `sexton-mcp` move from 0.1.0 to 0.1.1. The places: `packages/cli/package.json`, `CLI_VERSION`, `packages/mcp/package.json` with its dependency on `@sexton/cli`, `SERVER_VERSION`, both versions in `packages/mcp/server.json`, `powers/sexton/plugin.json`, the Power's server file and `package-lock.json`.
+- The engine moves from 0.2.0 to 0.2.1, because its behaviour changed. The places: `packages/engine/package.json`, `ENGINE_VERSION`, the engine dependency of the CLI, the server and the API, and `package-lock.json`. The User-Agent follows from `ENGINE_VERSION`, so it is now `sexton/0.2.1`.
+- The two version lines stay apart. The engine is not published (Overview). `sexton --version` prints the package's version (Decision 5). An evidence pack and its SBOM name the engine's version.
+- The private workspace packages that are not published keep their versions.
+
+Other changes:
+
+- The golden evidence pack and report were rewritten. A rewrite with the engine at 0.2.0 gives the earlier files byte for byte, so the engine version is the one change. The SBOM serial number and the digest follow from it.
+- The demo evidence digest pinned in `packages/api/test/generate-demo-scan.test.ts` moves from `de2736ea…` to `194b1f75…`. With the engine at 0.2.0 the test passes with the earlier digest, so the version is the one change.
+- Deliberate test change: Property 1 listed `v0.1.1` as a tag that must fail. It now lists `v0.1.2`.
+- The README and `docs/JUDGES.md` name 0.1.1 as the current release, and the README's Install section says what 0.1.1 changes. The GitHub Action example stays pinned to the v0.1.0 commit. It moves once the tag `v0.1.1` exists.
+- The release workflow needs no change. Its trigger matches `v0.1.1`, and it skips a version already on npm.
+
+Rehearsal, nothing published:
+
+| Package | Files | Packed | Unpacked |
+|---|---|---|---|
+| `sexton@0.1.1` | 6: `sexton.mjs` (825.3 kB, mode 755), `THIRD-PARTY-NOTICES.md`, `README.md`, `LICENSE`, `NOTICE`, `package.json` | 173.7 kB | 846.0 kB |
+| `sexton-mcp@0.1.1` | 6: `sexton-mcp.mjs` (1.6 MB, mode 755), `THIRD-PARTY-NOTICES.md`, `README.md`, `LICENSE`, `NOTICE`, `package.json` | 331.8 kB | 1.7 MB |
+
+- The release check passes for `v0.1.1` and fails for `v0.1.0`. `sexton-mcp.mjs` is byte for byte the Power's file.
+- `npm publish --dry-run` of each folder reports `sexton@0.1.1` and `sexton-mcp@0.1.1`, public access, tag latest.
+- Each tarball installed into an empty folder under Node 22.23.4 and under Node 20.19.5 adds one package. On both, `sexton --version` prints `0.1.1`, and the server answers `initialize` as `sexton 0.1.1` and lists `scan_project`, `explain_package`, `fix_order` and `check_policy`.
+- On both, one real scan of `hsiddhu2/sexton-demo` finished in about 3 seconds with exit 0. No signal is unavailable.
+- On both, `sexton evidence --out-dir ev/nested` created the missing folders and wrote both files. The pack names engine version `0.2.1` and verifies.
+
 ## Sources
 
 Read on 27 Nov 2026.

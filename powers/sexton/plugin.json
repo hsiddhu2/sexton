@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sexton",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Ask Sexton which npm dependencies of the open project are dead, haunted or possessed, why, and what to fix first.",
   "author": {
     "name": "Harpreet Singh Siddhu",

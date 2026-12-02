@@ -8,7 +8,7 @@ The web app draws the scan as a cemetery where each grave is one dependency. The
 
 ![The Sexton cemetery for the demo scan. Each grave is one dependency. Its shape and colour show its state.](docs/cemetery.png)
 
-Status: release 0.1.0 is on npm. The CLI and the MCP server were published on 28 November 2026. Each feature below says whether it is on `main` today, in progress, or planned.
+Status: release 0.1.1 is on npm. Release 0.1.0 first published the CLI and the MCP server on 28 November 2026. Each feature below says whether it is on `main` today, in progress, or planned.
 
 The hosted site, https://de1giv8lj8sfh.cloudfront.net, is deployed by hand, so it can lag `main`. It was last deployed on 28 November 2026.
 
@@ -82,7 +82,7 @@ The last command calls the npm registry, OSV and deps.dev, so it needs network. 
 
 ## Install
 
-Release 0.1.0 put two packages on npm:
+Release 0.1.1 is on npm as two packages:
 
 - [`sexton`](https://www.npmjs.com/package/sexton), the command line, with the `sexton` command.
 - [`sexton-mcp`](https://www.npmjs.com/package/sexton-mcp), the MCP server, with the `sexton-mcp` command. Its name for the official MCP Registry is `io.github.hsiddhu2/sexton`. The listing there is a separate step.
@@ -92,8 +92,15 @@ Both packages carry npm provenance from the release workflow, `.github/workflows
 ```sh
 npx sexton --help                         # run the CLI once, with no install
 npm install --global sexton sexton-mcp    # or install both commands
-sexton --version                          # prints 0.1.0
+sexton --version                          # prints 0.1.1
 ```
+
+Release 0.1.1 changes how Sexton waits for the network. Its engine is 0.2.1.
+
+- Every request now has a time limit. The answer must start within 15 seconds, and the body may go quiet for at most 10 seconds.
+- A read whose connection fails or runs out of time is tried again, up to three more times.
+- A write that gets no answer is reported as unknown, because it may have been applied. It is never sent twice.
+- `sexton scan --out`, `sexton check --summary` and `sexton evidence --out-dir` now create a missing output folder, with its parents.
 
 To check the provenance, add both packages to a project with `npm install sexton sexton-mcp` and run `npm audit signatures` there. It reports verified registry signatures and verified attestations for both.
 

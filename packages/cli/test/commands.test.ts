@@ -1,7 +1,11 @@
 // scan, check and evidence over the recorded fixtures. Spec: .kiro/specs/cli-and-action, Requirements 2.5, 4, 6, 7, 8.
 
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { formatPolicy, DEFAULT_POLICY, verifyEvidencePack, type EvidencePack } from "@sexton/engine";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { nodeFilePort } from "../src/file-port.js";
 import { runCli } from "../src/run-cli.js";
 import { SUMMARY_MARKER } from "../src/summary.js";
 import { appFiles, fakeDeps, fixturePackages, manifestsFor, ROOT } from "./support.js";
@@ -166,10 +170,70 @@ describe("evidence", () => {
     expect(v.err.join("")).toBe("not an evidence pack\nthe evidence file could not be read\n");
   });
 
+  it("names the folder as typed and the file when a write fails, with exit 2", async () => {
+    const typed = fakeDeps({ files: appFiles(), failWrites: true });
+    expect(await runCli(["evidence", "--out-dir", "ev/"], typed.deps)).toBe(2);
+    expect(typed.err.join("")).toBe("could not write ev/sexton-evidence.json\n");
+    const plain = fakeDeps({ files: appFiles(), failWrites: true });
+    expect(await runCli(["evidence"], plain.deps)).toBe(2);
+    expect(plain.err.join("")).toBe("could not write sexton-evidence.json\n");
+  });
+
   it("drops a commit that is not 40 lower-case hex characters", async () => {
     const h = fakeDeps({ files: appFiles(), head: "ABC" });
     expect(await runCli(["evidence"], h.deps)).toBe(0);
     const pack = JSON.parse(h.writes.get(`${ROOT}/sexton-evidence.json`) ?? "{}") as EvidencePack;
     expect(pack.body.scan.commit).toBeNull();
+  });
+});
+
+// Requirement 4.8: a missing output folder is created, with its parents, by the real File port.
+describe("output folders", () => {
+  let tmp: string;
+  beforeEach(() => {
+    tmp = mkdtempSync(join(tmpdir(), "sexton-outdir-"));
+  });
+  afterEach(() => {
+    rmSync(tmp, { recursive: true, force: true });
+  });
+  const realWrites = () => {
+    const h = fakeDeps({ files: appFiles() });
+    return { ...h, deps: { ...h.deps, files: { ...h.deps.files, writeText: nodeFilePort.writeText } } };
+  };
+
+  it("creates a missing folder for evidence and writes both files, and the pack verifies", async () => {
+    const h = realWrites();
+    const dir = join(tmp, "ev");
+    expect(await runCli(["evidence", ROOT, "--out-dir", dir], h.deps)).toBe(0);
+    expect(existsSync(join(dir, "sexton-evidence.md"))).toBe(true);
+    const pack = JSON.parse(readFileSync(join(dir, "sexton-evidence.json"), "utf8")) as EvidencePack;
+    expect(await verifyEvidencePack(pack)).toEqual({ ok: true });
+  });
+
+  it("creates a nested missing folder for evidence", async () => {
+    const h = realWrites();
+    const dir = join(tmp, "a", "b", "c");
+    expect(await runCli(["evidence", ROOT, "--out-dir", dir], h.deps)).toBe(0);
+    expect(existsSync(join(dir, "sexton-evidence.json"))).toBe(true);
+    expect(existsSync(join(dir, "sexton-evidence.md"))).toBe(true);
+  });
+
+  it("gives the plain message and exit 2 when the folder is a file", async () => {
+    const h = realWrites();
+    const dir = join(tmp, "blocker");
+    writeFileSync(dir, "not a folder");
+    expect(await runCli(["evidence", ROOT, "--out-dir", dir], h.deps)).toBe(2);
+    expect(h.err.join("")).toBe(`could not write ${dir}/sexton-evidence.json\n`);
+    expect(readFileSync(dir, "utf8")).toBe("not a folder");
+  });
+
+  it("creates the missing folder of scan --out and check --summary", async () => {
+    const h = realWrites();
+    const scanFile = join(tmp, "s", "t", "scan.json");
+    expect(await runCli(["scan", ROOT, "--out", scanFile], h.deps)).toBe(0);
+    expect(existsSync(scanFile)).toBe(true);
+    const summary = join(tmp, "u", "summary.md");
+    expect(await runCli(["check", ROOT, "--summary", summary], h.deps)).toBe(1);
+    expect(readFileSync(summary, "utf8")).toContain(SUMMARY_MARKER);
   });
 });

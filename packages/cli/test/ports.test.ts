@@ -55,6 +55,11 @@ describe("File port", () => {
     mkdirSync(join(dir, "adir"));
     expect(await nodeFilePort.writeText(join(dir, "adir"), "x")).toBe(false);
     expect(await nodeFilePort.writeText(join(dir, "new.json"), "ok")).toBe(true);
+    expect(await nodeFilePort.writeText(join(dir, "x", "y", "deep.json"), "deep")).toBe(true);
+    expect(readFileSync(join(dir, "x", "y", "deep.json"), "utf8")).toBe("deep");
+    writeFileSync(join(dir, "afile"), "keep");
+    expect(await nodeFilePort.writeText(join(dir, "afile", "inner.json"), "x")).toBe(false);
+    expect(readFileSync(join(dir, "afile"), "utf8")).toBe("keep");
     expect(readFileSync(join(dir, "new.json"), "utf8")).toBe("ok");
   });
 });
