@@ -1,4 +1,4 @@
-// Bump selector. Spec: .kiro/specs/remediation, Requirements 2.1 to 2.16, HP decisions 2, 3, 8. Pure, no I/O.
+// Bump selector. Spec: .kiro/specs/remediation, Requirements 2.1 to 2.16, settled decisions 2, 3, 8. Pure, no I/O.
 
 import type { Advisory } from "../types.js";
 import { orderCandidates } from "./candidates.js";

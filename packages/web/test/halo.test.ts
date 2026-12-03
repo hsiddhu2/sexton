@@ -70,16 +70,21 @@ describe("Feature: cemetery-undead-2, Property 3: The Halo paints nothing under 
           // Spec judge-path, Deliberate test change 3: the burial regions at the burial's phase.
           else regions.push(...buryingRegions(g, g.burial));
         }
+        // Each failing point is gathered and checked once per case: an expect call per point made the test slow.
+        const lit: [number, number, number, number][] = [];
         for (const r of regions) {
           for (const [x, y] of pointsIn(r)) {
-            expect(haloAlphaAt(mask, PEAK, x, y)).toBe(0);
-            expect(haloAlphaAt(mask, PEAK, x, y, "strips")).toBe(0);
+            const alpha = haloAlphaAt(mask, PEAK, x, y);
+            const strips = haloAlphaAt(mask, PEAK, x, y, "strips");
+            if (alpha !== 0 || strips !== 0) lit.push([x, y, alpha, strips]);
           }
         }
+        expect(lit).toEqual([]);
         // Feature: cemetery-undead-fixes, Property 1: far from every region the Halo is not cut. Sample a grid over
         // the reach of the sources and keep the points farther than the soft edge from every region.
         const far = HALO_GROW + 4 * HALO_BLUR;
         const distance = (r: Rect, x: number, y: number): number => Math.hypot(Math.max(r.x - x, 0, x - (r.x + r.w)), Math.max(r.y - y, 0, y - (r.y + r.h)));
+        const dimmed: [number, number, number, number][] = [];
         for (const src of mask.sources) {
           for (let i = -4; i <= 4; i += 1) {
             for (let j = -4; j <= 4; j += 1) {
@@ -87,10 +92,12 @@ describe("Feature: cemetery-undead-2, Property 3: The Halo paints nothing under 
               const y = src.cy + (j * src.r) / 5;
               if (regions.some((r) => distance(r, x, y) <= far)) continue;
               const uncut = uncutHaloAlphaAt(mask, PEAK, x, y);
-              expect(haloAlphaAt(mask, PEAK, x, y)).toBeGreaterThanOrEqual(0.99 * uncut);
+              const alpha = haloAlphaAt(mask, PEAK, x, y);
+              if (!(alpha >= 0.99 * uncut)) dimmed.push([x, y, alpha, uncut]);
             }
           }
         }
+        expect(dimmed).toEqual([]);
         // The Lantern grave has no Halo of its own: a grave has at most one glow.
         expect(mask.sources.some((s) => s.index === plan.lantern)).toBe(false);
         // Every Possessed grave that does not hold the Lantern glow has one.

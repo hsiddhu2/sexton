@@ -442,7 +442,7 @@ export type UnhealthyState = "Possessed" | "Dead" | "Haunted";
 /**
  * A structured change to package.json. Requirement 4.12, 4.13.
  * set-range changes the entry of name in section. remove-dependency removes name from every
- * dependency section that lists it; section records where intake found it (HP decision 7).
+ * dependency section that lists it; section records where intake found it (settled decision 7).
  */
 export type PackageJsonEdit =
   | {

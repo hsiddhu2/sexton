@@ -1,4 +1,4 @@
-// PR body. Spec: .kiro/specs/remediation, Requirement 5, HP decisions 4 to 7, and .kiro/specs/migration-node-sass,
+// PR body. Spec: .kiro/specs/remediation, Requirement 5, settled decisions 4 to 7, and .kiro/specs/migration-node-sass,
 // Requirements 6, 9.3. Pure: no clock, no I/O.
 // Every string from outside the engine goes through escapeField. Every other piece is fixed text.
 

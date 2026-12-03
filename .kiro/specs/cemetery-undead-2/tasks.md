@@ -3,14 +3,14 @@
 ## Overview
 
 Phase 2 of "Night of the Living Deps":
-- Part A, the carry-overs of the owner's review of Phase 1: readable name labels, the replay header labels, the Halo, the pit edge colour, wider rows, the sources line, the fresh-clone run and the footer hook;
+- Part A, the carry-overs of the review of Phase 1: readable name labels, the replay header labels, the Halo, the pit edge colour, wider rows, the sources line, the fresh-clone run and the footer hook;
 - Part B: sound, speech bubbles, the replay Burst, the burial Priest, the Rise clip and the Load moment.
 
 Then the README, web.md, the screenshots, the gates and the fresh-clone run. Paths are relative to the repository root. No test touches the network.
 
 Run-time notes:
 
-- Build starts only after the owner types `go` and has decided R-UI-8, the Bubble table and the Sound list (design.md "Open question for the owner").
+- Build starts only after `go` and after R-UI-8, the Bubble table and the Sound list are decided (design.md "Open question").
 - Change only `packages/web`, `README.md`, `CREDITS.md`, `docs/cemetery.png`, `docs/replay-axios.png`, `.kiro/steering/web.md`, `docs/requirements.md` and `.kiro/specs/cemetery-undead-2`. No `package.json` or `package-lock.json` change.
 - Tests change only where design.md lists a Deliberate test change. Any other existing test that fails is a regression: fix the source, not the test.
 - `numRuns` is 100 for every new property. Every new property test carries `Feature: cemetery-undead-2, Property N: <title>`.
@@ -22,12 +22,12 @@ Run-time notes:
 
 ## Tasks
 
-- [x] 1. The owner's decisions and the baseline
+- [x] 1. Decisions and the baseline
   - Applies R-UI-8 and records the baseline.
   - _Requirements: 13.1, 13.2, 13.3, 15.1_
-  - [x] 1.1 Apply the owner's decision on R-UI-8
+  - [x] 1.1 Apply the decision on R-UI-8
     - If approved, add R-UI-8 to docs/requirements.md section 5.8. If declined, mark Part B1 and B2 not built and record the call in design.md. Either way, bump the header to Version 0.7, 25 Nov 2026 (it reads 0.5 today, one behind its own 0.6 line), and add the change log line "0.7, 25 Nov 2026" naming every requirement change of this spec.
-    - Record the approved Bubble table and Sound list, with any wording the owner changed, in design.md.
+    - Record the approved Bubble table and Sound list, with any changed wording, in design.md.
     - _Requirements: 13.1, 13.2, 13.3_
   - [x] 1.2 Record the baseline
     - Capture the demo and the axios replay at 1440 by 900 and 390 by 844 under build/undead-2/round-0. Record the Canvas top, the repaint medians and the e2e count in "Notes".
@@ -179,7 +179,7 @@ Run-time notes:
   - [x] 9.6 Independent code review of the whole branch
     - _Requirements: 16.5_
   - [x] 9.7 Report and stop
-    - Summarise the work and stop. Nothing is pushed. On the owner's `push`, merge as decision 9 says.
+    - Summarise the work and stop. Nothing is pushed. After the `push`, merge as decision 9 says.
     - _Requirements: 16.1_
 
 ## Notes
@@ -210,16 +210,16 @@ Run-time notes:
 - Critic round 6 (round-7): the Priest NOT READY: a blank face, a collar lost in it, a body like a post.
 - Critic round 7 (task 7.3, round-8): the Priest READY at 1440. Acted on its two minor notes: a warmer face (the marker cream, not the skeletons' bone) and a wider collar notch. The Priest exists only during a burial, so it was captured at 1440 only, painted at fixed phases through the e2e hook.
 - Repaint medians at 300 graves after tasks 6 and 7: 2.85 to 3.00 ms idle, 2.40 to 2.80 ms after a scrubber move, 3.30 ms during a Burst (budget 16 ms).
-- Note for the owner, not in this spec: a 300-grave scan whose graves are all in the front row (all Possessed or Dead) repaints in 180 to 330 ms in headless Chromium, most of it the Possessed glow pass and the full-height fills that Phase 1 added. The smoke test's 300 graves are in the middle row and repaint in about 3 ms.
+- Left open, not in this spec: a 300-grave scan whose graves are all in the front row (all Possessed or Dead) repaints in 180 to 330 ms in headless Chromium, most of it the Possessed glow pass and the full-height fills that Phase 1 added. The smoke test's 300 graves are in the middle row and repaint in about 3 ms.
 - Review notes, tasks 6 and 7 (one review for both): READY, no defects. Acted on: the Burst's end timer has its own effect keyed on its start, so a second effect run cannot cancel it; an import order in draw.ts; the timing hook fails rather than timing a frame with no Burst. Left as notes: the Load moment flag is claimed in a state initialiser; a Vigil queued before Reduced motion is turned off still plays as a Vigil; the Load moment test does not mount a second scan.
-- Critic round 8 (task 8.4, build round-9, the final pass over every capture): 390 READY; 1440 NOT READY on the two README pictures. A Bubble sat under the replay's tooltip: the hovered or focused grave now gets no Bubble, and no Bubble sits where its tooltip opens. The Halo is absent from both README pictures because each hovers a grave to show its tooltip, so by the one-glow rule that grave shows the Lantern glow alone: reported to the owner, not changed.
-- Critic round 9 (round-10, the README pictures): READY at 1440. Minor, left for the owner: the Bubbles stand a little away from their speakers (they take the first place clear of every name, right of the speaker's Art box).
+- Critic round 8 (task 8.4, build round-9, the final pass over every capture): 390 READY; 1440 NOT READY on the two README pictures. A Bubble sat under the replay's tooltip: the hovered or focused grave now gets no Bubble, and no Bubble sits where its tooltip opens. The Halo is absent from both README pictures because each hovers a grave to show its tooltip, so by the one-glow rule that grave shows the Lantern glow alone: reported, not changed.
+- Critic round 9 (round-10, the README pictures): READY at 1440. Minor, left open: the Bubbles stand a little away from their speakers (they take the first place clear of every name, right of the speaker's Art box).
 - Review notes, task 8 (with the README, CREDITS.md, web.md and Deliberate test change 7): NOT READY with 1 defect, fixed. Shown again after Serious mode or the drawer, the layer used the clock from before the pause and could show a stale slot's pair. A layout effect now reads the clock afresh before the paint, with a test. Left as notes: the fade itself is not exercised in jsdom; a fade can replay if Reduced motion is turned off during a show; the smoke test's 30 s wait equals the default test timeout (a show window comes within 6 s).
 - Review notes, task 9.6 (the whole branch): READY, no defects. Acted on: the Burst starts in a layout effect, so no frame of the final pose shows before it; the decisions are in order; the reading of "the first scan after a page load" is recorded (decision 23). Left as notes: the page-level calls of the sting, thud, bell and ghost call are tested through their pure rules, not through the page; a key press that arms a remembered Sound on while a grave with a Ghost has focus plays one ghost call; no test pins the Bubbles off the Burst caption (the geometry keeps them apart today).
-- The owner's fixes, 25 Nov 2026 (after the build was reported): the 300-grave front row inside 16 ms with sprites; Bubbles beside their speaker with a tail; the README pictures retaken with no hover on a Possessed grave; the Priest kept at his size with a test. Deliberate test changes 8 to 10. A measured split before the change: scenery 0.8 ms, glows 0.2 ms, graves 280 ms of a 281 ms frame.
+- The fixes, 25 Nov 2026 (after the build was reported): the 300-grave front row inside 16 ms with sprites; Bubbles beside their speaker with a tail; the README pictures retaken with no hover on a Possessed grave; the Priest kept at his size with a test. Deliberate test changes 8 to 10. A measured split before the change: scenery 0.8 ms, glows 0.2 ms, graves 280 ms of a 281 ms frame.
 - Critic round 10 (build round-11): READY at both sizes. Minor: a Bubble beside EXPRESS covers MOMENT's ghost (every place clear of other art would cover a name, so the first allowed place is used); one capture caught the Bubbles mid-fade; at 390 a Bubble clipped a stone, since moved by the clear-of-art rule.
 - Gate note: in one full e2e run the sprite comparison measured 0.57% at 390 by 844, over its 0.5% limit. It measured 0.007% and 0.012% in every other run (two full runs and three partial ones), and the cause was not found.
-- Review notes, the owner's fixes: NOT READY with 1 defect, fixed. During the Load moment a rising grave's body still came from its sprite. A rising grave is now drawn directly, and an e2e paints a rising frame with and without sprites and requires the two equal, pixel for pixel. Acted on: the theme joins the body sprite key; TAIL_HALF is 10, the half-width of the drawn tail; a variable name in the smoke step. Left as notes: the glow sprite is used during a Burst (it is static); sprite pixels follow the sprite's box, not the device grid; the cache clears in full past 400 entries; the Priest's 48 px check uses the Tier scales rather than a planned layout; the front-row timing case does not assert the Tier of its graves.
+- Review notes, the 25 Nov 2026 fixes: NOT READY with 1 defect, fixed. During the Load moment a rising grave's body still came from its sprite. A rising grave is now drawn directly, and an e2e paints a rising frame with and without sprites and requires the two equal, pixel for pixel. Acted on: the theme joins the body sprite key; TAIL_HALF is 10, the half-width of the drawn tail; a variable name in the smoke step. Left as notes: the glow sprite is used during a Burst (it is static); sprite pixels follow the sprite's box, not the device grid; the cache clears in full past 400 entries; the Priest's 48 px check uses the Tier scales rather than a planned layout; the front-row timing case does not assert the Tier of its graves.
 - Test sub-tasks are not optional in this plan.
 - Top-level tasks run in order. Each finishes, including its review, before the next starts.
 - Task 5 lands before tasks 6 and 7, so their sounds have an engine to call.

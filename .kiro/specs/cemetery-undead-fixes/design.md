@@ -2,7 +2,7 @@
 
 ## Overview
 
-Five defects found by the owner after cemetery-undead-2 merged (main 86bc37d, 25 Nov 2026). Four are in `packages/web`, one in CI. None changes what a grave means, a colour, a contrast test or the API.
+Five defects found after cemetery-undead-2 merged (main 86bc37d, 25 Nov 2026). Four are in `packages/web`, one in CI. None changes what a grave means, a colour, a contrast test or the API.
 
 1. **Halo boxes.** The Halo is cut along rectangles, and two of them are whole cells. The fix cuts only where a checked token can sit (each grave's drawn parts, its name, the ring's line, the focus outline), and softens every cut with a blurred, rounded edge.
 2. **Flaky check.** The sprite comparison's two paints are some milliseconds apart on a running clock, so a Character Pose can change between them. The fix paints both at one fixed instant with the page clock paused, waits for the fonts as a second guard, and keeps the limit.

@@ -53,7 +53,7 @@ Adds the read side of hosted remediation: a token from Secrets Manager, two auth
 - [x] 8. Infra
   - _Requirements: 8.1 to 8.7_
 
-  - [x] 8.1 DataRefs field, IAM statement, environment variable, nag reason in nag-suppressions.ts and the infra design.md, superseded infra tests, .gitignore line; cdk synth --strict and cdk diff of both stacks. If the diff shows any change to GithubTokenSecret, stop and write it under Waiting on HP
+  - [x] 8.1 DataRefs field, IAM statement, environment variable, nag reason in nag-suppressions.ts and the infra design.md, superseded infra tests, .gitignore line; cdk synth --strict and cdk diff of both stacks. If the diff shows any change to GithubTokenSecret, stop and write it under Waiting for a decision
     - _Requirements: 8.1 to 8.7_
 
 - [x] 9. Steering, web, docs

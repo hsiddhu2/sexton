@@ -19,7 +19,7 @@ const README_DEMO_ONLY =
 const README_NO_SIGN_IN = "The hosted site needs no sign-in and never asks for a GitHub password.";
 const README_FILES = "Sexton reads a repository's package.json and package-lock.json at its root.";
 const README_PUBLIC = "It reads a GitHub repository only when it is public.";
-const README_SAFE_BUMP = "Sexton proposes a bump only to a version that passes its checks; otherwise it proposes no change.";
+const README_SAFE_BUMP = "Sexton proposes a bump only to a version that passes its checks. Otherwise it proposes no change.";
 const README_SOURCES = "Sexton sees what the npm registry, OSV, deps.dev and GitHub publish.";
 const README_GRAVE = "Each grave is one dependency. Its shape and colour show its state.";
 const README_ORDER =
@@ -235,7 +235,8 @@ const DEFS = {
   "home.state.Possessed": {
     text: "A maintainer changed, provenance regressed, an install script or a risky new dependency appeared, or the publisher changed. Fix first.",
     readme: [
-      "A maintainer changed in the last 90 days, provenance regressed, a new install script appeared, a new dependency has an install script or was published within 7 days, or the publisher changed from a trusted publisher to a token",
+      "A maintainer changed in the last 90 days, provenance regressed, a new install script appeared",
+      "a new dependency has an install script or was published within 7 days, or the publisher changed from a trusted publisher to a token",
       README_ORDER,
     ],
   },
@@ -244,7 +245,7 @@ const DEFS = {
   "home.state.Alive": { text: "None of the rules above matched.", readme: ["| Alive | None of the above |"] },
   "home.where.cemetery": {
     text: "Scan a public repo in the browser. History slider, replays, evidence.",
-    readme: [README_PUBLIC, "The cemetery has a history scrubber under it.", "Two replays tell real incidents step by step.", "the demo download links in the site footer"],
+    readme: [README_PUBLIC, "The cemetery has a history scrubber under it.", "Two replays tell real incidents step by step.", "In the site footer, the sample scan links to the recorded demo pack"],
   },
   "home.where.cli": {
     text: "sexton scan, check and evidence, on your repo or a local folder.",
@@ -263,13 +264,13 @@ const DEFS = {
     readme: ["It writes a CycloneDX 1.5 SBOM, every signal with its source", "A SHA-256 digest over the canonical JSON body"],
   },
   "home.kiro.specs": {
-    text: "Requirements in EARS, a design with correctness properties, tasks traced to requirement IDs. Property tests check the rules on 100 to 1,000 random cases each.",
-    readme: ["Specs, each with its requirements (or bugfix), design and tasks, in `.kiro/specs/`:"],
+    text: "Requirements in EARS, a design with correctness properties, tasks traced to requirement IDs. Most property tests check the rules on 100 to 1,000 random cases each.",
+    readme: ["Specs, each with its requirements or bugfix, design and tasks, in `.kiro/specs/`:"],
     files: [
       [".kiro/steering/ears-authoring.md", "Use the five EARS shapes and nothing else"],
       [".kiro/specs/clean-site/design.md", "## Correctness Properties"],
       [".kiro/specs/clean-site/tasks.md", "_Requirements:"],
-      [".kiro/steering/tech.md", "numRuns 100 default, 1000 for security invariants"],
+      [".kiro/steering/tech.md", "Most use numRuns 100, the default, or 1000 for security invariants"],
     ],
   },
   "home.kiro.gravedigger": {
@@ -281,10 +282,10 @@ const DEFS = {
       [".kiro/specs/remediation-safety/tasks.md", "18 tests, 0 passed, 18 failed"],
     ],
   },
-  "home.kiro.card.specs": { text: "Feature and bugfix specs, in .kiro/specs.", readme: ["Specs, each with its requirements (or bugfix), design and tasks, in `.kiro/specs/`:"] },
+  "home.kiro.card.specs": { text: "Feature and bugfix specs, in .kiro/specs.", readme: ["Specs, each with its requirements or bugfix, design and tasks, in `.kiro/specs/`:"] },
   "home.kiro.card.steering": {
     text: "Product, engine, security and pull request rules Kiro follows.",
-    readme: ["what Sexton is, how it is built, where things go.", "engine, cemetery, upstream, pull request and security rules."],
+    readme: ["They say what Sexton is, how it is built and where things go.", "They hold the engine, cemetery, upstream, pull request and security rules."],
   },
   "home.kiro.card.hooks": {
     text: "An install gate that blocks npm install when the policy fails.",

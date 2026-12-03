@@ -16,9 +16,9 @@ Phase 2 (sound, speech bubbles, the replay burst choreography and the burial pri
 
 This spec traces to R-UI-1 to R-UI-7 of docs/requirements.md section 5.8, to N-7 and N-9 of section 6, and to the cemetery-polish, cemetery-time and cemetery-time-fixes specs. It changes no state rule, no policy rule, no API field and no evidence field. The demo evidence digest stays c8fb6cab465d46ca92cf83dbc10022b6a662c8fad68ec8f64d827ef16f43344d.
 
-R-UI-1 today says "upright stone for Alive and Restless". This spec gives Alive and Restless different forms. Requirement 13 asks the owner to amend R-UI-1 before the build starts (design.md "Open question for the owner").
+R-UI-1 today says "upright stone for Alive and Restless". This spec gives Alive and Restless different forms. Requirement 13 asks for R-UI-1 to be amended before the build starts (design.md "Open question").
 
-Paths: this spec changes `packages/web`, the root `package-lock.json` (dev-only additions to `packages/web` devDependencies), `README.md`, `CREDITS.md` (new, repository root), `docs/cemetery.png`, `docs/replay-axios.png`, `.kiro/steering/web.md` and `.kiro/specs/cemetery-undead`, plus `docs/requirements.md` for the R-UI-1 amendment if the owner approves it. It changes nothing under `packages/engine`, `packages/api`, `packages/cli`, `packages/action`, `infra` or `.github`. It adds no runtime dependency and no request to another origin at run time. Every date this spec writes is 24 Nov 2026 (UTC) unless it is a fact from a source.
+Paths: this spec changes `packages/web`, the root `package-lock.json` (dev-only additions to `packages/web` devDependencies), `README.md`, `CREDITS.md` (new, repository root), `docs/cemetery.png`, `docs/replay-axios.png`, `.kiro/steering/web.md` and `.kiro/specs/cemetery-undead`, plus `docs/requirements.md` for the R-UI-1 amendment if it is approved. It changes nothing under `packages/engine`, `packages/api`, `packages/cli`, `packages/action`, `infra` or `.github`. It adds no runtime dependency and no request to another origin at run time. Every date this spec writes is 24 Nov 2026 (UTC) unless it is a fact from a source.
 
 ## Glossary
 
@@ -131,7 +131,7 @@ Paths: this spec changes `packages/web`, the root `package-lock.json` (dev-only 
 5. THE grave buttons SHALL keep triage order in the DOM and in the keyboard order, and their accessible names SHALL not change.
 6. FOR ALL package lists of up to 300 packages and ALL widths (a width below the minimum Scene width of 224 is laid out at 224), THE grave rectangles SHALL not overlap, SHALL lie inside the Scene, and SHALL keep the Tier of their scan-date State whatever date the scrubber shows.
 7. THE Not-published form SHALL keep the position of the package's scan-date Tier.
-8. WHEN a replay is shown, THE Scene SHALL draw the replay's one grave full size, at the Replay scale of 1.8, or smaller only so that it fits the Scene width and the fit height. Amended by the owner on 24 Nov 2026 (docs/requirements.md 0.6).
+8. WHEN a replay is shown, THE Scene SHALL draw the replay's one grave full size, at the Replay scale of 1.8, or smaller only so that it fits the Scene width and the fit height. Amended on 24 Nov 2026 (docs/requirements.md 0.6).
 
 ### Requirement 6: The night backdrop
 
@@ -188,7 +188,7 @@ Paths: this spec changes `packages/web`, the root `package-lock.json` (dev-only 
 1. THE header SHALL hold, in this DOM order: the wordmark, the repository and scan line with the as-of line and Back to now when shown, the evidence links, the Repository URL form, the Sound button, the Serious mode toggle, and the Legend.
 2. THE Sound button SHALL be a native button named "Sound off", disabled, with the description "Sound arrives in the next release" reachable by assistive technology.
 3. THE Footer bar SHALL hold, in this DOM order: Play, the History date label, the date text and slider, and the "Replay an attack" group. THE Footer bar SHALL come after the Scene in the DOM.
-4. WHILE the viewport is 960 CSS pixels wide or wider, THE Footer bar SHALL stay in view at the bottom of the viewport, and THE graves SHALL end above it while the ground runs under it to the viewport bottom. Below 960 px THE Footer bar SHALL scroll with the page, because the wrapped controls would otherwise leave almost no cemetery on screen. Amended by the owner on 24 Nov 2026 (docs/requirements.md 0.6).
+4. WHILE the viewport is 960 CSS pixels wide or wider, THE Footer bar SHALL stay in view at the bottom of the viewport, and THE graves SHALL end above it while the ground runs under it to the viewport bottom. Below 960 px THE Footer bar SHALL scroll with the page, because the wrapped controls would otherwise leave almost no cemetery on screen. Amended on 24 Nov 2026 (docs/requirements.md 0.6).
 5. WHEN the demo scan is shown at the Scan date at a viewport of 1440 by 900, THE Canvas top SHALL be at 190 or less.
 6. WHILE the viewport is 390 CSS pixels wide, and also at 360, THE Web app SHALL cause no horizontal scroll with the demo and with the axios replay.
 7. THE keyboard order SHALL follow the DOM: Back to now when shown, the evidence links, Repository URL, Scan, Serious mode, Legend, the banner links of a replay, the roving grave, Play, History date, then the two Replay buttons.
@@ -240,8 +240,8 @@ Paths: this spec changes `packages/web`, the root `package-lock.json` (dev-only 
 
 #### Acceptance Criteria
 
-1. THE build SHALL not start until the owner has decided the R-UI-1 amendment in design.md "Open question for the owner".
-2. WHERE the owner approves the amendment, THE spec tasks SHALL change R-UI-1 to the text in design.md and SHALL add a change log line "0.5, 24 Nov 2026" to docs/requirements.md.
+1. THE build SHALL not start until the R-UI-1 amendment is decided in design.md "Open question".
+2. WHERE the amendment is approved, THE spec tasks SHALL change R-UI-1 to the text in design.md and SHALL add a change log line "0.5, 24 Nov 2026" to docs/requirements.md.
 
 ### Requirement 14: The screenshot loop
 

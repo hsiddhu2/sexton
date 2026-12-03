@@ -20,7 +20,7 @@ rules:
       # esbuild 0.28.2, a devDependency of infra only, used by CDK to bundle
       # the Lambda functions. Its postinstall checks that the platform binary
       # from its optional @esbuild/* dependency is present and runnable; it
-      # downloads nothing when that package installed. Accepted by HP on
+      # downloads nothing when that package installed. Accepted on
       # 20 Nov 2026. Never shipped to Lambda or the browser.
       - esbuild
   - name: Published within 24 months

@@ -11,7 +11,7 @@ Nothing here changes what a grave means, the triage order, a colour, an accessib
 1. **Paths.** packages/web, the README section "Try it in two minutes" only, docs/cemetery.png and docs/replay-axios.png, .kiro/steering/web.md, this folder. No dependency.
 2. **Guide.** Four steps on the demo, each pointing at the real control: hover a grave, open its drawer, read the evidence and the pull request preview, press "Replay an attack". Closable, remembered per browser with a guarded read, reachable again from the header, fully keyboard operable, never over a grave's name, no movement under Reduced motion.
 3. **Fix first.** In the header or just under it: the top grave in triage order with its state and plain reason, as a button that selects that grave. Shown in Serious mode too.
-4. **README.** A section "Try it in two minutes" with the same four steps and absolute links to https://de1giv8lj8sfh.cloudfront.net, including the two `?replay=` links. Lane 2 owns the rest of the README.
+4. **README.** A section "Try it in two minutes" with the same four steps and absolute links to https://de1giv8lj8sfh.cloudfront.net, including the two `?replay=` links.
 5. **Notes.** The replay halo with no dark patch along the ring; a cold Halo repaint inside 16 ms on the 300 front-row scene, added to the speed test; the burial column removed within the budget or recorded with a measurement.
 
 ## Architecture

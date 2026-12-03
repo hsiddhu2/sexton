@@ -15,8 +15,8 @@ Then the README, web.md, the screenshots, the gates and the fresh-clone run. Pat
 
 Run-time notes:
 
-- Build starts only after the owner types `go` and has decided the R-UI-1 amendment (design.md "Open question for the owner").
-- Change only `packages/web`, the root `package-lock.json` (devDependencies of `@sexton/web` only), `README.md`, `CREDITS.md`, `docs/cemetery.png`, `docs/replay-axios.png`, `.kiro/steering/web.md`, `.kiro/specs/cemetery-undead`, and `docs/requirements.md` if the owner approves the amendment.
+- Build starts only after `go` and after the R-UI-1 amendment is decided (design.md "Open question").
+- Change only `packages/web`, the root `package-lock.json` (devDependencies of `@sexton/web` only), `README.md`, `CREDITS.md`, `docs/cemetery.png`, `docs/replay-axios.png`, `.kiro/steering/web.md`, `.kiro/specs/cemetery-undead`, and `docs/requirements.md` if the amendment is approved.
 - Tests change only where design.md lists a Deliberate test change (1 to 27). Any other existing test that fails is a regression: fix the source, not the test.
 - `numRuns` is 100 for every new property. Every new property test carries `Feature: cemetery-undead, Property N: <title>`.
 - Every visual sub-task ends with the screenshot loop of design.md "Visual critic protocol". Each round's findings are recorded as "Critic round N".
@@ -26,12 +26,12 @@ Run-time notes:
 ## Tasks
 
 - [x] 1. The R-UI-1 decision and the baseline
-  - Applies the owner's decision on R-UI-1 and records the baseline measurements.
+  - Applies the decision on R-UI-1 and records the baseline measurements.
   - _Requirements: 13.1, 13.2, 14.1_
-  - [x] 1.1 Apply the owner's decision on R-UI-1
+  - [x] 1.1 Apply the decision on R-UI-1
     - If approved, edit R-UI-1 in docs/requirements.md to the design.md text, add the change log line "0.5, 24 Nov 2026", and bump the header to Version 0.5. If declined, keep the Alive outline for Restless and record the call in design.md.
     - _Requirements: 13.1, 13.2_
-    - Notes: the owner approved the amendment as written on 24 Nov 2026. R-UI-1 in docs/requirements.md now holds the design.md text. Change log line "0.5, 24 Nov 2026" added, header bumped to Version 0.5, 24 Nov 2026.
+    - Notes: the amendment was approved as written on 24 Nov 2026. R-UI-1 in docs/requirements.md now holds the design.md text. Change log line "0.5, 24 Nov 2026" added, header bumped to Version 0.5, 24 Nov 2026.
   - [x] 1.2 Record the baseline
     - Capture the current demo and axios replay at 1440 by 900 and 390 by 844 under build/undead/round-0. Record the Canvas top, the repaint medians and the e2e count in "Notes".
     - _Requirements: 14.1_

@@ -1,12 +1,12 @@
 # R-UI-5 readability sign-off
 
-**Manual, filled in by the user.** The agent leaves every field blank. Submission waits for a recorded pass.
+**Manual.** A person fills in every field by hand. Submission waits for a recorded pass.
 
 Requirement: R-UI-5 (docs/requirements.md) and Requirement 10.9 of the cemetery-ui spec. A person outside the project views the Demo scan with no explanation and answers the two questions below.
 
 ## Setup
 
-- Viewport: 1440 by 900
+- Viewport: 1280 by 800
 - Legend: closed
 - Drawer: closed
 - Explanation given to the reviewer: none

@@ -24,7 +24,7 @@ What it touches. It reads `package.json`, `package-lock.json`, `sexton.policy.ym
 Residual risk. The server accepts any real directory that holds a `package.json`. If a model passes another directory and you approve the call, Sexton scans that directory and sends its dependency names and versions to the three services above. Approve each call and check its `projectDir`.
 
 - One file, no dependencies: the engine, the CLI's scan and the MCP library are bundled in `sexton-mcp.mjs`, and their licences are in `THIRD-PARTY-NOTICES.md`.
-- Its name in the MCP Registry is `io.github.hsiddhu2/sexton`.
+- Once it is listed in the MCP Registry, its name there will be `io.github.hsiddhu2/sexton`. It is not listed yet.
 - Node.js 20.19 or later.
 - Source, specs and the full documentation: https://github.com/hsiddhu2/sexton
 

@@ -16,7 +16,7 @@ const HOME_TITLE = "Sexton: find the dependencies that will hurt you";
 const SECTIONS = ["top", "attacks", "how", "where", "kiro", "roadmap", "open"];
 /** The sections an address can name by its id (2.2). */
 const SECTION_IDS = ["attacks", "how", "where", "kiro", "roadmap", "open"] as const;
-/** Where the owner's screenshots go when the run names a folder; otherwise the test output folder. */
+/** Where the review screenshots go when the run names a folder; otherwise the test output folder. */
 const SHOTS = process.env["HOME_SHOTS_DIR"];
 
 let DEMO_BODY = "";
@@ -146,7 +146,7 @@ for (const size of [
       await context.close();
     });
 
-    test("takes the owner's screenshot", async ({ page, baseURL }) => {
+    test("takes the review screenshot", async ({ page, baseURL }) => {
       await guard(page, originOf(baseURL));
       await page.goto("/");
       await onHomePage(page);

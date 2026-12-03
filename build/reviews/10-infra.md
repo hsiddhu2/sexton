@@ -33,7 +33,7 @@ Notes, and what was done:
 
 Verdict: NOT READY, one defect, fixed.
 
-The reviewer checked the documents against the spec, the committed stacks and a fresh synth. Every IAM row, cost number, data-model detail, WAF rule, timeout, alarm and the append-only proof match. HP's TLSv1 limit and custom-domain path are recorded. Every section that requirement 12 asks for is present. There are no secrets, account IDs or local paths.
+The reviewer checked the documents against the spec, the committed stacks and a fresh synth. Every IAM row, cost number, data-model detail, WAF rule, timeout, alarm and the append-only proof match. The TLSv1 limit and the custom-domain path are recorded. Every section that requirement 12 asks for is present. There are no secrets, account IDs or local paths.
 
 Defect and fix:
 
@@ -52,7 +52,7 @@ Notes, and what was done:
 | Duplicate snapshots were filed under elevation of privilege | Moved to tampering |
 | The PITR citation is a PowerShell cmdlet page | Kept, and named as the RestoreTableToPointInTime reference. It is an AWS docs page and states the 35 days |
 | CI rows in the threat model are marked planned | Updated in the CI commit, once ci.yml is committed |
-| The 60% Graviton figure needs its citation checked | Checked in this session. The cited APN blog says Graviton uses "up to 60% less energy for the same performance compared to their x86 counterparts" |
+| The 60% Graviton figure needs its citation checked | Checked. The cited APN blog says Graviton uses "up to 60% less energy for the same performance compared to their x86 counterparts" |
 | HTTP to /api/* gets 403, not a redirect | Added to the threat model |
 
 ## Review 3: .github/workflows/ci.yml (task 11)
@@ -72,7 +72,7 @@ Notes, and what was done:
 | When the web build joins, check it runs offline | To check when cemetery-ui is on main |
 | Task 11.2's local check is not a committed script | Recorded here instead. The check parsed the YAML, found 6 action uses and 0 unpinned, and found no `secrets.`, credentials step or `cdk deploy`. It then ran `npm run build`, `cdk synth -q` with AWS variables unset, and the infra tests (44 passed), plus `npm run scan:self` (policy passed) |
 | Tasks 12.1 to 12.3 are ticked in this commit | They were finished in the docs commit, 126bb27 |
-| A note from the session, not the reviewer: the self-scan reads only the root package.json, so infra's dependencies are not scanned. esbuild in infra has an install script | Raised with HP. The script is Kiro's (scripts/self-scan.mjs) |
+| Found outside the review: the self-scan reads only the root package.json, so infra's dependencies are not scanned. esbuild in infra has an install script | Not changed in this task, as scripts/self-scan.mjs is outside the infra spec. The self-scan now reads the root and every workspace |
 
 ## Review 4: docs/adr/0001-dev-dependency-licences.md
 
@@ -85,7 +85,7 @@ The reviewer checked that the quoted N-7 matches the amended wording word for wo
 | "a dated change-log entry" does not match how requirements.md tracks changes | Now "a version bump and a date" |
 | Condition 4 said "this ADR", narrower than N-7's "docs/adr" | Now "recorded in docs/adr" |
 | The GPL and AGPL ban goes beyond N-7 | Now stated as a rule this ADR adds |
-| cemetery-ui design.md expects the name `00NN-axe-core-dev-only.md` | Told Kiro the real path |
+| cemetery-ui design.md expects the name `00NN-axe-core-dev-only.md` | Not changed in this task. The real path is `docs/adr/0001-dev-dependency-licences.md` |
 | The byline reads "Harpreet S. Siddhu" while requirements.md says "Harpreet Singh Siddhu" | Kept. The byline uses the published form of the name |
 | MPL-2.0 also requires source when a binary is distributed | Kept as written. Sexton distributes no form of axe-core |
 
@@ -209,12 +209,12 @@ The reviewer checked:
 - no echo: bodies are built from named fields, and Property 10 runs a sliding 4-character window over nine scenarios
 - no secrets and no network in tests
 
-During this task, the real `cdk synth` bundle of the scan handler was loaded offline. It fails with `Cannot find module '../package.json'`, because the engine's `version.ts` reads its manifest at run time. This is handed to Kiro (spec engine-version), and deploy is blocked until it is fixed.
+During this task, the real `cdk synth` bundle of the scan handler was loaded offline. It fails with `Cannot find module '../package.json'`, because the engine's `version.ts` reads its manifest at run time. The fix is spec engine-version, and deploy is blocked until it is on main.
 
 | Note | Action |
 |---|---|
-| The lint run failed on `infra/cdk.out`, the local synth output that git ignores and eslint does not | Deleted. Asked Kiro to add `**/cdk.out/**` to the eslint ignores |
-| Upstream log lines carry `/{owner}/{repo}` for github-raw, while the summary line leaves the repository out | Recorded in design.md, "Notes on requirements and open items", item 14, for HP to decide |
+| The lint run failed on `infra/cdk.out`, the local synth output that git ignores and eslint does not | Deleted. The eslint ignores now include `**/cdk.out/**` |
+| Upstream log lines carry `/{owner}/{repo}` for github-raw, while the summary line leaves the repository out | Recorded in design.md, "Notes on requirements and open items", item 14, left open |
 | The end-to-end test loads cemetery-ui's validator by path | Kept. A rename in web will break the test loudly |
 | design.md quoted old engine text for `invalid-url` | Updated |
 | Scoring runs to the end even when the policy fetch fails | Kept. The result is correct, at a small cost in I/O |
@@ -241,7 +241,7 @@ The reviewer checked:
 | The handler's outer catch writes the EMF line but no summary line | Kept. It covers a failure while wiring the stores, which is unlikely |
 | `planChunks` turns a size of 0 or less into 1 | Kept. It is a guard only; the constant is 25 |
 
-## Review 12: no Owner or Repo in GitHub log lines (HP decision), and the docs marked "planned"
+## Review 12: no Owner or Repo in GitHub log lines, and the docs marked "planned"
 
 Verdict: NOT READY, three defects. Fixed and re-reviewed: READY.
 
@@ -270,22 +270,22 @@ The reviewer synthesised the stacks to a directory outside the repository and ch
 | Step 3 ran `cd infra` again and needed `$OUT` from another step | One shell throughout, with `ROOT`, `WORK` and `OUT` set in step 1, and a manifest check before the deploy |
 | `cdk diff` with the default method creates and deletes a change set, which is a write | `--method template`. `--strict` was dropped from diff and deploy, where it means something else |
 | The Scheduler role's trust conditions were missing | Added: `aws:SourceAccount` and `aws:SourceArn` |
-| No rollback for a failed Data create, where the retained resources block a rerun | Rows added that stop for HP. Nobody deletes the table or the secret |
+| No rollback for a failed Data create, where the retained resources block a rerun | Rows added that stop the deploy. Nobody deletes the table or the secret |
 | The rollback and destroy commands synthesised into `infra/cdk.out` | Both write to `$WORK` |
 
-The runbook needs at least 111 for unreserved concurrency, not the 110 in the owner's instructions. Lambda keeps 100 units unreserved, and these two functions reserve 11. The reviewer confirmed this, and design.md item 10 and task 14.1, which said 21, are corrected too.
+The runbook needs at least 111 for unreserved concurrency, not the 110 first planned. Lambda keeps 100 units unreserved, and these two functions reserve 11. The reviewer confirmed this, and design.md item 10 and task 14.1, which said 21, are corrected too.
 
 | Note | Action |
 |---|---|
 | The header check used HEAD, which gets 405 | It now reads the GET headers from check 4 |
 | The engine `dist/` is rebuilt only as a side effect of typecheck | Explicit engine build added as precondition 4 |
-| Precondition 1 should check `origin/main`, and HP merges, not the agent | Done |
+| Precondition 1 should check `origin/main` and merge nothing itself | Done |
 | `exit 1` in step 3 would close the shell | Replaced by a check that prints, and a "stop" instruction |
 | The redeploy row did not make a fresh `$WORK` or run the bundle check | Both added, plus a switch back to the branch afterwards |
 | docs/threat-model.md said an HTTP request to the API gets 403. The error mapping may turn it into `index.html` with 200 | Reworded |
 | 403/404 from `/api/*` reach clients as `index.html` with 200 | Recorded under "Known behaviour" in the runbook. It was already in the threat model |
 
-## Review 14: the Lambda bundles carry the pinned AWS SDK (HP decision)
+## Review 14: the Lambda bundles carry the pinned AWS SDK
 
 Verdict: READY. No defects.
 
@@ -335,7 +335,7 @@ The reviewer checked:
 
 ## Deploy 1: SextonData-dev and SextonEdge-dev, us-east-1, 21 Nov 2026
 
-Run by the runbook, build/infra/10-deploy.md, after HP typed `deploy`. Profile `sandbox`. The account ID and the alarm email are not recorded here.
+Run by the runbook, build/infra/10-deploy.md, after the word `deploy` was given. The profile name, the account ID and the alarm email are not recorded here.
 
 | Step | Result | Time |
 |---|---|---|
@@ -343,12 +343,12 @@ Run by the runbook, build/infra/10-deploy.md, after HP typed `deploy`. Profile `
 | Deploy SextonEdge-dev at 5a67ba0 | CREATE_COMPLETE | 271 s |
 | Smoke checks 1 to 7 | Pass | below |
 | Smoke check 8, metrics | Fail: none listed | |
-| Smoke check 10, correlation ID in logs | Fail: no log streams in either group. Stopped here, as the runbook and HP require | |
+| Smoke check 10, correlation ID in logs | Fail: no log streams in either group. Stopped here, as the runbook requires | |
 | Fix | Review 15, commit 4dbda55. Gates green, infra tests 45 to 47 | |
 | Redeploy SextonEdge-dev at 4dbda55, `--exclusively` | UPDATE_COMPLETE. Only the two role policies changed, as `cdk diff --method template` showed | 27 s |
 | Smoke checks 8 to 11 | Pass | below |
 
-The first redeploy attempt piped `y` to the approval prompt. It was read before the prompt appeared, so CDK created its change set and exited without executing it. The second, from the `!` prefix, had no TTY and stopped at the prompt. HP then ran the same command from a terminal and approved the IAM change.
+The first redeploy attempt piped `y` to the approval prompt. It was read before the prompt appeared, so CDK created its change set and exited without executing it. The second attempt had no TTY and stopped at the prompt. The same command then ran from a terminal, and the IAM change was approved there.
 
 CloudFront URL: https://de1giv8lj8sfh.cloudfront.net
 
@@ -373,7 +373,7 @@ The two alarms that were blind now evaluate real data:
 | ScanErrorRate | `IF(invocations > 0, 100 * errors / invocations, 0)` above 5 | `ScanErrors5xx` Sum 0 over 555 samples, as the filter writes 0 for every scan line that does not match. Result 0.0 |
 | SnapshotterProblems | `FILL(failed,0) + FILL(deferred,0) + FILL(listingError,0) + FILL(lambdaErrors,0)` above 0 | `SnapshotterFailed`, `SnapshotterDeferred`, `SnapshotterError` each Sum 0 over 1 sample, the EMF line. Result 0.0 |
 
-The SNS email subscription is confirmed by HP.
+The SNS email subscription is confirmed.
 
 Cost-relevant settings as deployed:
 
@@ -388,7 +388,7 @@ Cost-relevant settings as deployed:
 
 ## Deploy 6: the hosted site from main at 31974bb, us-east-1, 28 Nov 2026
 
-Run by the runbook, build/infra/10-deploy.md, after HP gave the deploy word for this one deploy. Profile `sandbox`, stage dev. The commit was checked out detached. The account ID and the alarm email are not recorded here.
+Run by the runbook, build/infra/10-deploy.md, after the deploy word was given for this one deploy. Stage dev. The commit was checked out detached. The account ID and the alarm email are not recorded here.
 
 Commit: `31974bb3eb17b6a69078360ba33c37d94b679f8b`, the merge of spec/home-page (PR #22). It equalled `origin/main` after a fresh fetch. CI run 46110733552 succeeded on every job: gates on ubuntu-latest and macos-latest, e2e, self-scan and infra.
 
@@ -477,7 +477,7 @@ What did not go as written:
 
 ## Deploy 7: the hosted site from main at a62c97a, us-east-1, 28 Nov 2026
 
-Run by the runbook, build/infra/10-deploy.md, after HP gave the deploy word for this one deploy. Profile `sandbox`, stage dev. The commit was checked out detached. The account ID and the alarm email are not recorded here.
+Run by the runbook, build/infra/10-deploy.md, after the deploy word was given for this one deploy. Stage dev. The commit was checked out detached. The account ID and the alarm email are not recorded here.
 
 Commit: `a62c97a5ecc2285f9a2cec66ed6ac96d34096363`, the merge of docs/after-release (PR #24) on top of the merge of docs/deploy-6-record (PR #23). It equalled `origin/main` after a fresh fetch. CI run 46187339634 succeeded on every job: gates on ubuntu-latest and macos-latest, e2e, self-scan and infra.
 

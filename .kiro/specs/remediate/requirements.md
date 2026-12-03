@@ -144,7 +144,7 @@ It does not include any repository other than `hsiddhu2/sexton-demo`, merging, p
 
 ### Requirement 10: Demo repository, steering and docs
 
-**User Story:** As HP, I want the demo repository ready to push and the rules written down.
+**User Story:** As the maintainer, I want the demo repository ready to push and the rules written down.
 
 #### Acceptance Criteria
 

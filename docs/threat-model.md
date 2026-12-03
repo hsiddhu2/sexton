@@ -11,7 +11,7 @@ It covers release 0.1 as built from `.kiro/specs/infra/design.md`. The stacks an
 3. The upstream services. npm, OSV, deps.dev and GitHub are free and shared. Sexton must stay a polite client.
 4. Visitors to the site. The page must not run code from a scanned repository.
 
-Sexton holds no user accounts, no passwords and no private code. The GitHub token secret exists but is empty in release 0.1, and no role can read it.
+Sexton holds no user accounts, no passwords and no private code. The GitHub token secret holds one fine-grained token. Only the scan and remediate roles can read it. "The GitHub token on the hosted scan" below says what it can do.
 
 ## Everything from a repository is untrusted
 
@@ -43,7 +43,7 @@ The policy file is parsed by the engine's YAML parser and checked against a JSON
 | Threat | Example | Control |
 |---|---|---|
 | Spoofing | A caller skips CloudFront and WAF and calls the function URL directly | The URL uses IAM auth. Only requests signed by CloudFront OAC for this distribution are accepted. An unsigned call gets 403 from Lambda |
-| Tampering | A caller sends extra headers or cookies to steer the function | CloudFront forwards only the `repo` query parameter, no cookies and no viewer headers |
+| Tampering | A caller sends extra headers or cookies to steer the function | To the scan function CloudFront forwards only the `repo` and `format` query parameters, no cookies and no viewer headers. To the remediate function it forwards only the `content-type` header, no query and no cookies |
 
 ### Scan function
 
@@ -52,7 +52,7 @@ The policy file is parsed by the engine's YAML parser and checked against a JSON
 | Tampering | A hostile manifest tries prototype pollution or a URL in a version field | Own-property reads, validated names and versions, fixed URL hosts. Covered by property tests in the engine |
 | Information disclosure | Logs leak a token or a response body | Log lines hold scalars only: the host and path of each upstream call, never the query, a header or the body. For GitHub hosts no owner or repository is logged: raw file requests keep only the file path, and other GitHub hosts log no path. Property tests plant marker strings in the query, the body, and the owner and repository to prove it |
 | Denial of service | A huge repository or a very slow upstream | The 300-dependency cap, a 60-second timeout, one CloudFront attempt and reserved concurrency of 10 |
-| Information disclosure | The GitHub token leaves its one use | The token is read only by the scan role and only inside the scan function. It goes in the `Authorization` header of two read requests to `https://api.github.com`, the head commit and the tree of a commit, built from a validated owner, repository and commit SHA, and never follows a redirect. It is not part of the context other clients get, so no registry, OSV or raw read can carry it. It is never in a URL, a cache key or value, a log line, an error or a response body. A value that is not a GitHub token shape is never sent. Property tests check this at 1000 runs |
+| Information disclosure | The GitHub token leaves its two uses | Only the scan and remediate roles can read the token. The remediate function uses it for the writes in "Opening pull requests" below. In the scan function it goes in the `Authorization` header of two read requests to `https://api.github.com`, the head commit and the tree of a commit, built from a validated owner, repository and commit SHA, and never follows a redirect. It is not part of the context other clients get, so no registry, OSV or raw read can carry it. It is never in a URL, a cache key or value, a log line, an error or a response body. A value that is not a GitHub token shape is never sent. Property tests check this at 1000 runs |
 | Elevation of privilege | A bug in scan code tries to rewrite history | The scan role cannot write any `snap#` item. It can only add `seen#` records |
 | Repudiation | Nobody can tell which request failed | Every response carries `x-sexton-request-id`, and every log line of that request carries the same ID |
 
@@ -109,7 +109,7 @@ Here is the gap. `PutItem` replaces an item that has the same key, and no IAM co
 | Using Sexton to hammer npm, OSV or GitHub | Backoff on 429 and 503 and a User-Agent that names Sexton, both in the engine. The 24-hour cache in DynamoDB is shared by every Lambda container |
 | Running up the AWS bill | The caps above, one CloudFront attempt per request, a 60-second timeout and on-demand pricing. The alarms on error rate, duration and throttles show unusual load |
 | Calling the function URL directly | IAM auth with OAC. An unsigned call gets 403 |
-| Reading private repositories | Sexton sends no token, so a private repository answers 404 like a missing one |
+| Reading private repositories | Raw file reads never carry the token, so a private repository answers 404 at intake like a missing one |
 
 ## Known limits in release 0.1
 
@@ -145,14 +145,14 @@ The pack is built from untrusted text: package names, versions, advisory summari
 
 ### The GitHub token on the hosted scan
 
-The hosted scan reads a fine-grained token that HP created. It can write to `hsiddhu2/sexton-demo` for the remediate endpoint, and like every fine-grained token it can read every public repository. This scan only reads, with two request shapes on one host.
+The hosted scan reads a fine-grained token, created on 21 November 2026. It can write to `hsiddhu2/sexton-demo` for the remediate endpoint, and like every fine-grained token it can read every public repository. This scan only reads, with two request shapes on one host.
 
 - Without a token the scan makes no api.github.com call at all. Lambda addresses are shared, and the anonymous limit is 60 requests an hour. The scan reads at `HEAD`, records no commit, and still plans.
 - With a token, the scan reads the manifests and the policy at one commit, so the evidence pack names exactly what was scanned. If the head commit read fails, the scan falls back to `HEAD` and logs one line with the status only.
 - Raw file reads never carry the token, pinned or not. If `sexton-demo` were private, the token could read it, but a hosted scan of it fails at intake before any tree read, because raw reads are anonymous.
-- The head commit read runs on every scan and every evidence download. The token's 5,000 requests an hour are shared with the remediate endpoint's writes. WAF and the reserved concurrency of 10 bound the rate; a flood of scans could still spend the budget for an hour.
+- The head commit read runs on every scan and every evidence download. The token's 5,000 requests an hour are shared with the remediate endpoint's writes. WAF and the reserved concurrency of 10 bound the rate. A flood of scans could still spend the budget for an hour.
 - A migration recipe on the hosted path reads up to 200 repository files. Each read logs one line with the file path, never the owner or the repository.
-- The hosted scan never proposes removing a package. It cannot see untracked or generated files, and reading a whole tree costs thousands of requests. A wrong removal breaks a build; a missing one only leaves a plan out.
+- The hosted scan never proposes removing a package. It cannot see untracked or generated files, and reading a whole tree costs thousands of requests. A wrong removal breaks a build. A missing one only leaves a plan out.
 
 ### Opening pull requests
 
@@ -162,7 +162,7 @@ The hosted scan reads a fine-grained token that HP created. It can write to `hsi
 - **How many pull requests.** One branch per package. While it exists, a new request answers with its pull request, or refuses. WAF allows 10 requests per IP every 5 minutes on `/api/remediate`, and the function runs at most 2 at a time.
 - **Nothing is deleted.** The request builder has no DELETE and refuses any branch outside `sexton/`, including the default branch. A failed run leaves its branch, which then blocks new pull requests for that package until a person deletes it.
 - **Cross-site requests.** The endpoint needs `content-type: application/json` and the `x-amz-content-sha256` header, and it sends no CORS headers. A cross-site page cannot send that request without a preflight, and the preflight fails, so another site cannot make a visitor's browser open a pull request. The endpoint has no credentials, so anyone can still send the request directly, with curl for example. What bounds them is the allowlist, one branch per package, the WAF rule and the reserved concurrency.
-- **The OAC payload hash.** CloudFront signs the POST with the hash the browser sends. A wrong or missing hash makes Lambda refuse the request, and the distribution turns that 403 into the web page; the web app reports it as failed.
+- **The OAC payload hash.** CloudFront signs the POST with the hash the browser sends. A wrong or missing hash makes Lambda refuse the request, and the distribution turns that 403 into the web page. The web app reports it as failed.
 - **GitHub answers.** Only the fields the executor checks are used. A pull request URL is passed on only when it starts with `https://github.com/hsiddhu2/sexton-demo/pull/` and ends in digits, and the web app checks that prefix again before it shows the link.
 - **Log lines.** One `remediate` line per request with the outcome, the step and counts, never the repository, the branch, a URL or the token. GitHub request lines carry the host only.
 

@@ -41,8 +41,8 @@ Every top-level task ends with a review sub-task. It runs the gravedigger agent 
     - Run gravedigger over `packages/engine/src/remediation` and security-reviewer over `git diff` of this task. Record both verdict lines here. Expected: gravedigger still "unsafe", because nothing is fixed yet; security-reviewer ready, because only a test file was added.
     - _Requirements: 1.1, 1.3, 1.5_
     - Notes: 7c84f45 changes no file under `src/` relative to 58b157d (it adds only the spec), so it is the same unfixed code.
-      - gravedigger (wf_4e3af43f8e2aeb10) at fff60f8: "unsafe". D1, D2 and D3 stand at precheck.ts:17-26 and plan.ts:82, pr-body.ts:163, and choose-kind.ts:15. New defect D4: a non-registry sass-loader is raised with a caret range (migration-candidates.ts:63-69, node-sass-recipe.ts:72-77). D4 was added to bugfix.md and design.md, and task 5b was added. Its note about `capped` staying false at exactly 200 reads was checked and does not apply: `readRelevant` (node-sass-recipe.ts:45-51) attempts a read for every style and script file, so any unread file means a refused read, and that sets `capped`.
-      - security-reviewer (wf_7683f4d10cf7e2aa) on 7c84f45..fff60f8: "ready with notes: no listed defect, the tests assert the spec's expected behaviour, and the failures recorded in `tasks.md` match the unfixed code described in design.md."
+      - gravedigger (run once in Kiro as a subagent, run id wf_4e3af43f8e2aeb10) at fff60f8: "unsafe". D1, D2 and D3 stand at precheck.ts:17-26 and plan.ts:82, pr-body.ts:163, and choose-kind.ts:15. New defect D4: a non-registry sass-loader is raised with a caret range (migration-candidates.ts:63-69, node-sass-recipe.ts:72-77). D4 was added to bugfix.md and design.md, and task 5b was added. Its note about `capped` staying false at exactly 200 reads was checked and does not apply: `readRelevant` (node-sass-recipe.ts:45-51) attempts a read for every style and script file, so any unread file means a refused read, and that sets `capped`.
+      - security-reviewer (run once in Kiro as a subagent, run id wf_7683f4d10cf7e2aa) on 7c84f45..fff60f8: "ready with notes: no listed defect, the tests assert the spec's expected behaviour, and the failures recorded in `tasks.md` match the unfixed code described in design.md."
 
 - [x] 2. Write the preservation property tests and run them on the unfixed code
   - **Property 4 to 9: Preservation** - Everything outside the three bug conditions is unchanged
@@ -72,8 +72,8 @@ Every top-level task ends with a review sub-task. It runs the gravedigger agent 
     - Record both verdict lines here.
     - _Requirements: 3.1 to 3.11_
     - Notes:
-      - gravedigger (wf_a3bcd144032c50a6) at e278940: "Unsafe: D1 to D4 each turn a concrete input into a worse repository or a false "none", and none is fixed in e278940." It found no new defect. It made two notes: the recipe removes a non-registry node-sass without saying so (design Decision 2), and the order of the incomplete line against the notes should be pinned by a test (taken up in 4.2).
-      - security-reviewer (wf_4e33f67324b031c7) on fff60f8..e278940: "Verdict: ready with notes." It found no defects and called P4 to P9 non-vacuous. Its note that P9 checks only the kind rule and the absence of the D1 reason, not every status, is accepted; P5 covers the bump status on Registry ranges.
+      - gravedigger (run once in Kiro as a subagent, run id wf_a3bcd144032c50a6) at e278940: "Unsafe: D1 to D4 each turn a concrete input into a worse repository or a false "none", and none is fixed in e278940." It found no new defect. It made two notes: the recipe removes a non-registry node-sass without saying so (design Decision 2), and the order of the incomplete line against the notes should be pinned by a test (taken up in 4.2).
+      - security-reviewer (run once in Kiro as a subagent, run id wf_4e33f67324b031c7) on fff60f8..e278940: "Verdict: ready with notes." It found no defects and called P4 to P9 non-vacuous. Its note that P9 checks only the kind rule and the absence of the D1 reason, not every status, is accepted; P5 covers the bump status on Registry ranges.
 
 - [x] 3. Fix D1: no bump over a Non-registry range
   - [x] 3.1 Add the range check to src/remediation/precheck.ts
@@ -95,8 +95,8 @@ Every top-level task ends with a review sub-task. It runs the gravedigger agent 
     - Record both verdict lines. Expected: gravedigger reports D1 fixed.
     - _Requirements: 2.1, 2.2, 2.3_
     - Notes:
-      - gravedigger (wf_c69ae45f6753ac50) at d1a4f91: "Verdict: unsafe. D1 is fixed with no regression. D2, D3 and D4 each have a concrete input that leaves a repository worse or hides unread files, and all three still stand at d1a4f91."
-      - security-reviewer (wf_731d933fbb2e2202) on e278940..d1a4f91: "Verdict: ready with notes. I found no defects in `e278940..d1a4f91`, and the D1 fix matches bugfix 2.1 to 2.3, 3.11 and design.md "Changes required"." Both of its notes were applied in task 4's commit: the header comment of precheck.ts now names this spec, and the test file's imports are one sorted block.
+      - gravedigger (run once in Kiro as a subagent, run id wf_c69ae45f6753ac50) at d1a4f91: "Verdict: unsafe. D1 is fixed with no regression. D2, D3 and D4 each have a concrete input that leaves a repository worse or hides unread files, and all three still stand at d1a4f91."
+      - security-reviewer (run once in Kiro as a subagent, run id wf_731d933fbb2e2202) on e278940..d1a4f91: "Verdict: ready with notes. I found no defects in `e278940..d1a4f91`, and the D1 fix matches bugfix 2.1 to 2.3, 3.11 and design.md "Changes required"." Both of its notes were applied in task 4's commit: the header comment of precheck.ts now names this spec, and the test file's imports are one sorted block.
 
 - [x] 4. Fix D2: an Incomplete scan says so
   - [x] 4.1 Change migrationSections in src/remediation/pr-body.ts
@@ -116,8 +116,8 @@ Every top-level task ends with a review sub-task. It runs the gravedigger agent 
     - Record both verdict lines. Expected: gravedigger reports D2 fixed.
     - _Requirements: 2.4_
     - Notes:
-      - gravedigger (wf_fefea10ee182f04c) at def3208: "Verdict: unsafe. D3 (`choose-kind.ts:15`) and D4 (`migration-candidates.ts:49,63-68`, `node-sass-recipe.ts:72-82`) are still open defects, even though D2 is fixed cleanly." Its note was that a skipped unsafe path that is not a style or script file also makes the body say "incomplete". Accepted, as design Decision 7 says.
-      - security-reviewer (wf_c70c064666d14385) on d1a4f91..def3208: "Verdict: ready with notes. The D2 fix matches design.md and bugfix 2.4 and 3.5 to 3.7, and the only notes concern the test's coverage of `skipped`." Applied in task 5's commit: a unit case for `skipped: 1` with no sites.
+      - gravedigger (run once in Kiro as a subagent, run id wf_fefea10ee182f04c) at def3208: "Verdict: unsafe. D3 (`choose-kind.ts:15`) and D4 (`migration-candidates.ts:49,63-68`, `node-sass-recipe.ts:72-82`) are still open defects, even though D2 is fixed cleanly." Its note was that a skipped unsafe path that is not a style or script file also makes the body say "incomplete". Accepted, as design Decision 7 says.
+      - security-reviewer (run once in Kiro as a subagent, run id wf_c70c064666d14385) on d1a4f91..def3208: "Verdict: ready with notes. The D2 fix matches design.md and bugfix 2.4 and 3.5 to 3.7, and the only notes concern the test's coverage of `skipped`." Applied in task 5's commit: a unit case for `skipped: 1` with no sites.
 
 - [x] 5. Fix D3: no remove for an Implicit-use name
   - [x] 5.1 Change src/remediation/choose-kind.ts
@@ -138,8 +138,8 @@ Every top-level task ends with a review sub-task. It runs the gravedigger agent 
     - Record both verdict lines. Expected: gravedigger reports D3 fixed.
     - _Requirements: 2.5_
     - Notes: At d459983 the D4 exploration test (5b.1) is red on purpose. It is fixed in 5b.2.
-      - gravedigger (wf_4337fedc6894c9fb) at d459983: "Verdict: unsafe. D3 is fixed, but D4 remains a concrete defect at `migration-candidates.ts:49,68`." It found that the remove kind has one source, `chooseKind`, so no other path can reach a remove.
-      - security-reviewer (wf_5010ba4ab7e4d7a6) on def3208..d459983: "Verdict: ready with notes. The D3 fix and its tests are correct, and the D4 exploration test is intentionally red until the next task." Its notes were that choose-kind.ts now exports several names and has a long first comment. Kept as they are: they are one concept, the kind choice, and its own constants.
+      - gravedigger (run once in Kiro as a subagent, run id wf_4337fedc6894c9fb) at d459983: "Verdict: unsafe. D3 is fixed, but D4 remains a concrete defect at `migration-candidates.ts:49,68`." It found that the remove kind has one source, `chooseKind`, so no other path can reach a remove.
+      - security-reviewer (run once in Kiro as a subagent, run id wf_5010ba4ab7e4d7a6) on def3208..d459983: "Verdict: ready with notes. The D3 fix and its tests are correct, and the D4 exploration test is intentionally red until the next task." Its notes were that choose-kind.ts now exports several names and has a long first comment. Kept as they are: they are one concept, the kind choice, and its own constants.
 
 - [x] 5b. Fix D4: no sass-loader raise over a Non-registry range (added after the task 1 review)
   - [x] 5b.1 Write Property 10 in test/remediation/remediation-safety.test.ts and run it on the code before this fix
@@ -153,13 +153,13 @@ Every top-level task ends with a review sub-task. It runs the gravedigger agent 
     - Notes: One guard in `sassLoaderNeed`, after the `absent` check. It uses `isUsableRange`, which is `isResolvableRange` on a string and is already imported in that file, so no import was added. Property 10 and its three cases pass with no edit to the test. The Registry-range control still gives `raise`. P4 to P9 pass. `node-sass-recipe.test.ts`, `migration-plan.test.ts`, `gather-migration-data.test.ts` and `migration-fixtures.test.ts` pass unchanged, 77 of 77 with the safety file. `arbRangeFor`'s `latest` draws now give `unknown`, and Properties 21, 22, 28 and 29 still hold. No deliberate test change.
   - [x] 5b.3 Run the gates, as in 3.4
     - _Requirements: 3.1 to 3.12_
-    - Notes: tsc -b exit 0 and eslint exit 0. engine: 85 files, 1170 of 1170 passed. cli: 61 passed. api: 300 passed. web: 57 files, 525 of 525 passed. That run included the owner's one-line fix to `packages/web/test/readme.test.ts`, which adds "## Kiro project files" to the pinned headings and is committed on its own. Golden diff exit 0.
+    - Notes: tsc -b exit 0 and eslint exit 0. engine: 85 files, 1170 of 1170 passed. cli: 61 passed. api: 300 passed. web: 57 files, 525 of 525 passed. That run included a one-line fix to `packages/web/test/readme.test.ts`, which adds "## Kiro project files" to the pinned headings and is committed on its own. Golden diff exit 0.
   - [x] 5b.4 Review: gravedigger and security-reviewer
     - Record both verdict lines. Expected: gravedigger reports D4 fixed.
     - _Requirements: 1.6, 2.7_
     - Notes:
-      - gravedigger (wf_7b9813cc8c46af7a) at 9cb4514: "**safe**: D4 is fixed, D1 to D3 still hold, and no new defect or note was found."
-      - security-reviewer (wf_d081b7d3ed41ba64) on d459983..9cb4514: ready with notes, no defects. Its note was that design.md names `isResolvableRange` while the code uses `isUsableRange`. That helper is the same predicate plus a string check, so an undefined range also gives `unknown`, which is the safer side. 5b.2's notes record it.
+      - gravedigger (run once in Kiro as a subagent, run id wf_7b9813cc8c46af7a) at 9cb4514: "**safe**: D4 is fixed, D1 to D3 still hold, and no new defect or note was found."
+      - security-reviewer (run once in Kiro as a subagent, run id wf_d081b7d3ed41ba64) on d459983..9cb4514: ready with notes, no defects. Its note was that design.md names `isResolvableRange` while the code uses `isUsableRange`. That helper is the same predicate plus a string check, so an undefined range also gives `unknown`, which is the safer side. 5b.2's notes record it.
 
 - [x] 6. Change log and final checkpoint
   - [x] 6.1 Add the 0.9 change-log line to docs/requirements.md, worded as design.md "Changes required" gives it, with the date of the change. Edit no requirement text.
@@ -174,5 +174,5 @@ Every top-level task ends with a review sub-task. It runs the gravedigger agent 
     - **The spec is done only when gravedigger's last line is "safe" or "safe with notes".** If it is "unsafe", list its defects here and stop; do not mark this task done.
     - _Requirements: 2.1 to 2.6, 3.1 to 3.11_
     - Notes:
-      - gravedigger (wf_fb48dbe3181b24b9) at b441f73: "Verdict: safe with notes. No input gives a worse repository, D1 to D4 are fixed, the merge from main added nothing risky, and the remaining items are defence-in-depth gaps." Its notes are left for a later change. `buildPrIntent` could re-check `isValidBranchName` (pr-intent.ts:35). The closed-enum values severity, publish method and review-site rule could also go through `escapeField` (pr-body.ts:51, 61, 97, 150).
-      - security-reviewer (wf_784484846f5c527f) over the spec's diff against main: "Ready with notes: no listed defect in code or tests, and the merge kept both sides' lines." Its notes, the `isUsableRange` wording and the uncommitted working-tree files, are resolved by this commit.
+      - gravedigger (run once in Kiro as a subagent, run id wf_fb48dbe3181b24b9) at b441f73: "Verdict: safe with notes. No input gives a worse repository, D1 to D4 are fixed, the merge from main added nothing risky, and the remaining items are defence-in-depth gaps." Its notes are left for a later change. `buildPrIntent` could re-check `isValidBranchName` (pr-intent.ts:35). The closed-enum values severity, publish method and review-site rule could also go through `escapeField` (pr-body.ts:51, 61, 97, 150).
+      - security-reviewer (run once in Kiro as a subagent, run id wf_784484846f5c527f) over the spec's diff against main: "Ready with notes: no listed defect in code or tests, and the merge kept both sides' lines." Its notes, the `isUsableRange` wording and the uncommitted working-tree files, are resolved by this commit.

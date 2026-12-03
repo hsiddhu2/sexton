@@ -1,4 +1,4 @@
-// Candidate order. Spec: .kiro/specs/remediation, Requirements 2.2 to 2.5, 2.12, 2.14, HP decisions 1 to 3. Pure.
+// Candidate order. Spec: .kiro/specs/remediation, Requirements 2.2 to 2.5, 2.12, 2.14, settled decisions 1 to 3. Pure.
 
 import semver from "semver";
 import { isResolvableRange } from "../intake/resolve.js";

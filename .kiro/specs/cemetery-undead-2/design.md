@@ -8,7 +8,7 @@ The visual target is unchanged, as cemetery-undead and this spec set it:
 - the cemetery, with two speech bubbles
 - the axios replay at its burst, with the caption "The wind stops. A grave opens.".
 
-Part A finishes the owner's review of Phase 1 (25 Nov 2026). Part B adds sound, speech bubbles, the replay burst, the burial priest, the rise clip and the load moment.
+Part A finishes the review of Phase 1 (25 Nov 2026). Part B adds sound, speech bubbles, the replay burst, the burial priest, the rise clip and the load moment.
 
 As in Phase 1, nothing here changes what a grave means. A grave's State comes from the Engine. Its Form depends on the State only. A Ghost means one or more advisories. Triage order sets the keyboard order. Sound, Bubbles, the Burst, the Priest and the Load moment are decoration: each is hidden, silent or still when the viewer asks, and none carries information that the tooltip and the drawer do not. Implements requirements 1 to 16.
 
@@ -22,15 +22,15 @@ As in Phase 1, nothing here changes what a grave means. A grave's State comes fr
 6. **Priest.** Original vector art in the blocky style. Walks, reads, the bell sounds. Stands still under Reduced motion for the burial's duration.
 7. **Rise clip and load moment.** One rise animation shared by the Burst and the Load moment. The Load moment raises the graves in triage order, once per page load, in under one second, and is skipped under Reduced motion.
 8. **Part A.** As listed in the requirements Introduction, A1 to A8.
-9. **Merge.** On the owner's `push`, a local `git merge --no-ff` under the repository identity, so that the merge commit carries the owner's full name.
+9. **Merge.** After the `push`, a local `git merge --no-ff` under the repository identity, so that the merge commit carries the repository identity's full name.
 
-### The owner's decisions (25 Nov 2026)
+### Decisions (25 Nov 2026)
 
 - **R-UI-8 approved as written**, added to docs/requirements.md section 5.8 with the change log line 0.7:
   > R-UI-8. THE SYSTEM MAY play sound generated in code and show short speech bubbles over the cemetery. Sound SHALL be off by default and SHALL not start before the user turns it on. Speech bubbles SHALL never cover a grave's name, SHALL be hidden in Serious mode, and SHALL carry no information the grave's tooltip and drawer do not.
 - **Bubble table set, with two changes**: "Restless, no-signals" reads "Couldn't read my papers. Ask me again later." and "Restless, stale" reads "Two years without a release. Getting restless." The table below holds the final lines.
 - **Sound list set as written.**
-- **The Halo limit accepted**: the strong pink shows around the rows and above them, not between graves packed tight in a row. The owner judges it on the screenshot.
+- **The Halo limit accepted**: the strong pink shows around the rows and above them, not between graves packed tight in a row. It is judged on the screenshot.
 
 ## Architecture
 
@@ -417,7 +417,7 @@ These criteria turned out testable as properties: 1.1, 1.2, 3.2, 3.3, 3.4, 7.1, 
 
 *For all* plans of up to 60 packages at widths 390 to 1920 and any instant: every Bubble that `bubblesFor` shows has its tail's end inside the speaking grave's cell, and the tail's base on the Bubble's edge.
 
-**Validates: the owner's fix of 25 Nov (Bubbles next to their speaker).** Test: `test/bubbles.test.tsx`.
+**Validates: the fix of 25 Nov 2026 (Bubbles next to their speaker).** Test: `test/bubbles.test.tsx`.
 
 ### Property 8: The Burst and the rise are pure, bounded and end in the still pose
 
@@ -473,7 +473,7 @@ Numbering starts at 1 for this spec. Every existing test not listed here must pa
 `e2e/smoke.spec.ts`
 7. "demo loads under the CSP, then 300 graves redraw within budget" and "the axios replay at its Possessed stop, for the README". Additions, no assertion removed: before docs/cemetery.png the step sets the page clock to a show window in which two Bubbles are placed and waits for both; before docs/replay-axios.png the step checks the Burst caption and the final pose.
 
-`e2e/smoke.spec.ts`, added by the owner's fixes of 25 Nov 2026
+`e2e/smoke.spec.ts`, added by the fixes of 25 Nov 2026
 8. "demo loads under the CSP, then 300 graves redraw within budget". Addition, no assertion removed: 300 graves all in the front row, Possessed and Dead in turn, repaint with a median at or below 16 ms over 30 paints.
 9. "demo loads under the CSP, then 300 graves redraw within budget", the step before docs/cemetery.png. Old: it hovers left-padder and expects "Here lies left-padder" in the tooltip. New: it hovers event-stream and expects "Here lies event-stream", so left-padder, not hovered, shows its Halo. The epitaph check is unchanged.
 10. "the axios replay at its Possessed stop, for the README", the step before docs/replay-axios.png. Old: it hovers the axios grave and expects its epitaph in the tooltip (cemetery-undead fix round, 24 Nov 2026). New: it moves the pointer away and expects no tooltip, so the picture shows the Halo and the Burst caption.
@@ -537,10 +537,10 @@ As cemetery-undead "Visual critic protocol", with these captures: `/` and `/?rep
 23. **"The first scan after a page load" is the first scan with graves.** An empty first scan does not claim the Load moment, so the first scan that has graves rises.
 24. **The Burst starts in a layout effect**, so the first paint at the Burst Stop is the Burst's first frame, not its final pose (whole-branch review).
 
-25. **Sprites (the owner's fix of 25 Nov).** A front row of 300 Possessed and Dead graves repainted in 180 to 380 ms. The time went to the zombie's, skeleton's and ghost's many rotated limbs and curved paths at front-row size, not to the glows or the fills (a measured split: scenery 0.8 ms, glows 0.2 ms, graves 280 ms). `scene/sprites.ts` now paints each still body (shadow, stone, Character at one Pose, Costume) once per shape, fill, Clip and Pose, each ghost and each glow once per colour and size, at the paint's device pixels per unit, and draws them as images: the front row repaints in about 2 ms. Sprites are used only on a real canvas context; the painter's tests and the bounds probe record the direct drawing, which both paths share (`drawBody`). A burial, a Burst in play and a rising grave are drawn directly; an e2e paints a rising frame with and without sprites and requires them equal. An e2e paints one frame with sprites and one without and allows under 0.5% of pixels to differ by more than a smoothing step (measured 0.007% and 0.012%).
-26. **Bubbles with tails (the owner's fix).** A Bubble is as wide as its speaker's column (160 to 220 px) and as tall as its line needs. Its places, in order: above the speaker's head in its column with the tail down, then beside the stone, right then left, with the tail across. A place clear of every other grave's art wins over one that is not; with none clear, the first allowed place is used. The tail ends inside the speaker's cell (Property 9). It is a square in the bubble's token turned 45 degrees, under the bubble's text.
-27. **The README pictures (the owner's fix).** docs/cemetery.png hovers event-stream, so left-padder shows its Halo; docs/replay-axios.png hovers nothing, so the axios grave shows its Halo with the Burst caption (Deliberate test changes 9 and 10).
-28. **The Priest keeps his size (the owner's choice, 25 Nov).** He is PRIEST_H = 110 cell units tall: at least half of every stone and 70 px or more in every row at 1440 by 900. A test pins it.
+25. **Sprites (the fix of 25 Nov 2026).** A front row of 300 Possessed and Dead graves repainted in 180 to 380 ms. The time went to the zombie's, skeleton's and ghost's many rotated limbs and curved paths at front-row size, not to the glows or the fills (a measured split: scenery 0.8 ms, glows 0.2 ms, graves 280 ms). `scene/sprites.ts` now paints each still body (shadow, stone, Character at one Pose, Costume) once per shape, fill, Clip and Pose, each ghost and each glow once per colour and size, at the paint's device pixels per unit, and draws them as images: the front row repaints in about 2 ms. Sprites are used only on a real canvas context; the painter's tests and the bounds probe record the direct drawing, which both paths share (`drawBody`). A burial, a Burst in play and a rising grave are drawn directly; an e2e paints a rising frame with and without sprites and requires them equal. An e2e paints one frame with sprites and one without and allows under 0.5% of pixels to differ by more than a smoothing step (measured 0.007% and 0.012%).
+26. **Bubbles with tails (a fix).** A Bubble is as wide as its speaker's column (160 to 220 px) and as tall as its line needs. Its places, in order: above the speaker's head in its column with the tail down, then beside the stone, right then left, with the tail across. A place clear of every other grave's art wins over one that is not; with none clear, the first allowed place is used. The tail ends inside the speaker's cell (Property 9). It is a square in the bubble's token turned 45 degrees, under the bubble's text.
+27. **The README pictures (a fix).** docs/cemetery.png hovers event-stream, so left-padder shows its Halo; docs/replay-axios.png hovers nothing, so the axios grave shows its Halo with the Burst caption (Deliberate test changes 9 and 10).
+28. **The Priest keeps his size (decided 25 Nov 2026).** He is PRIEST_H = 110 cell units tall: at least half of every stone and 70 px or more in every row at 1440 by 900. A test pins it.
 
 ## Notes and open items
 
@@ -551,10 +551,10 @@ As cemetery-undead "Visual critic protocol", with these captures: `/` and `/?rep
   - The clone was then removed.
 - **Gates on the final tree (task 9.3).** Root typecheck and lint exit 0 with zero warnings; root `npm test` 1988 tests; `npm run test:e2e -w @sexton/web` 33 passed, none skipped. Repaint medians at 300 graves: 2.90 ms idle, 2.40 ms after a scrubber move, 3.20 ms during a Burst (budget 16 ms).
 - **Scope and bundle (task 9.4).** Every changed path since b513514 is in the allowed list; no `package.json` or lock file changed. `npm run build -w @sexton/web` passes its bundle check (16 files clean), and `dist` holds no audio file.
-- **For the owner.** The Halo does not show on a hovered or focused Possessed grave, which shows the Lantern glow alone by the one-glow rule; both README pictures hover a grave for its tooltip, so neither shows the Halo. A 300-grave scan whose graves are all in the front row repaints in 180 to 330 ms in headless Chromium, a cost Phase 1 added (the Possessed glow pass and the full-height fills); the budget test's 300 graves sit in the middle row.
+- **Left open.** The Halo does not show on a hovered or focused Possessed grave, which shows the Lantern glow alone by the one-glow rule; both README pictures hover a grave for its tooltip, so neither shows the Halo. A 300-grave scan whose graves are all in the front row repaints in 180 to 330 ms in headless Chromium, a cost Phase 1 added (the Possessed glow pass and the full-height fills); the budget test's 300 graves sit in the middle row.
 
-- **R-UI-8, the Bubble table and the Sound list** were decided by the owner on 25 Nov 2026 (see "The owner's decisions").
+- **R-UI-8, the Bubble table and the Sound list** were decided on 25 Nov 2026 (see "Decisions").
 - **The Character e2e and the `bone` token.** The Burst shards and the Priest's face use `bone`. The Character e2e assumes `bone` appears only in Costumes. It holds because the Burst plays only on a replay and the Priest only during a burial, and neither is on screen in that test.
-- **Merging.** AGENTS.md says "No merges" for the spec tasks. The merge of decision 9 happens only on the owner's `push`.
-- **The Character art.** The Phase 1 vector source stays. If the owner downloads the CC0 models later, a bake can replace it behind the same call.
+- **Merging.** The steering says "No merge" for the spec tasks. The merge of decision 9 happens only after the `push`.
+- **The Character art.** The Phase 1 vector source stays. If the CC0 models are downloaded later, a bake can replace it behind the same call.
 - **Alive against Restless.** Still 1.509:1 against the 1.5 minimum. This spec changes no state colour.

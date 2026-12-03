@@ -1,4 +1,4 @@
-Date: 25 Nov 2026. Agent: gravedigger (.kiro/agents/gravedigger.md, corrected the same day), run once as a one-step subagent workflow (wf_0be26adcf452c627) over packages/engine/src/remediation on branch kiro/depth after merging main a01fcce (merge 718bbed). No code changed. Full output follows, unedited. This replaces the first review of the same day.
+Date: 25 Nov 2026. Agent: gravedigger (.kiro/agents/gravedigger.md, corrected the same day), run once in Kiro as a subagent, run id wf_0be26adcf452c627, over packages/engine/src/remediation on branch kiro/depth after merging main a01fcce (merge 718bbed). No code changed. Full output follows, unedited. This replaces the first review of the same day.
 
 # Gravedigger review: packages/engine/src/remediation
 
@@ -88,7 +88,7 @@ Date: 25 Nov 2026. Agent: gravedigger (.kiro/agents/gravedigger.md, corrected th
 
 ## Review after merging main, 25 Nov 2026
 
-Agent: gravedigger, run once as a one-step subagent workflow (wf_6188c1d8e4635075) over packages/engine/src/remediation at 5b96ecc. That is kiro/depth with main c39b2c3 merged, after the remediation-safety spec fixed D1 to D4.
+Agent: gravedigger, run once in Kiro as a subagent, run id wf_6188c1d8e4635075, over packages/engine/src/remediation at 5b96ecc. That is kiro/depth with main c39b2c3 merged, after the remediation-safety spec fixed D1 to D4.
 
 Notes, all defence in depth and none a defect:
 - `pr-intent.ts:36-47` does not re-check that migrate edits are on `package.json` with an allowed op. The types and `runRecipe` enforce it, but a caller who builds the `migrations` map by hand skips that filter.

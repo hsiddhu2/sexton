@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The owner walked the hosted site as a first visitor and then tried the calm-first-visit build on 26 November 2026. He rejected the overall design. His words: "A lot of noise. Tooltips all around. As a first visitor I was confused." "Hover boxes cover the graves and nothing says which one I am looking at." "Hard to read the cursive writing." "The scan is so small." "So much noise going on in the header." "When I click legend the whole thing comes down." "What is the point of serious mode?" "No action items." "I would like a minimalistic but neat and clean design." "The sound is third class. White noise." On a draft of the design: the replay "says the same stuff three times", two buttons "do the same thing", a help line he "had to read three times", and "we do not have a complete guide. A kid should get it."
+The hosted site was walked as a first visitor, and the calm-first-visit build was tried, on 26 November 2026. The overall design was rejected. The notes: "A lot of noise. Tooltips all around. As a first visitor I was confused." "Hover boxes cover the graves and nothing says which one I am looking at." "Hard to read the cursive writing." "The scan is so small." "So much noise going on in the header." "When I click legend the whole thing comes down." "What is the point of serious mode?" "No action items." "I would like a minimalistic but neat and clean design." "The sound is third class. White noise." On a draft of the design: the replay "says the same stuff three times", two buttons "do the same thing", a help line the visitor "had to read three times", and "we do not have a complete guide. A kid should get it."
 
 On 26 November 2026 the look, layout, wording and flow of the site were set in this spec. This spec (requirements.md and design.md) is the single source for them, and it wins over any other description of them. Where this spec and the engine's real data differ, the real data wins and the layout stays. The graves and backdrop stay those of the live canvas scene: the scene and its animated characters stay as they are on main.
 
@@ -432,14 +432,14 @@ Out of scope: GitHub sign-in, any change to the engine's state rules, the canvas
 4. THE build SHALL rewrite .kiro/steering/web.md for the new site and drop the rules of removed features.
 5. THE build SHALL move docs/requirements.md to version 1.1, correct its header line, rewrite R-UI-4 and R-UI-8, and add a change-log line.
 6. THE review SHALL use the built site in a fresh browser profile at 1440 by 900 and 390 by 844 through every flow this spec covers, and SHALL list every difference from this spec with its reason.
-7. WHEN the owner approves at go THE build SHALL add to README.md the three facts the Claim registry rests on that README lacks: "The hosted site needs no sign-in and never asks for a GitHub password.", "Sexton reads a repository's package.json and package-lock.json at its root." and "Sexton proposes a bump only to a version that passes its checks; otherwise it proposes no change."
+7. WHEN the README addition is approved before the build THE build SHALL add to README.md the three facts the Claim registry rests on that README lacks: "The hosted site needs no sign-in and never asks for a GitHub password.", "Sexton reads a repository's package.json and package-lock.json at its root." and "Sexton proposes a bump only to a version that passes its checks; otherwise it proposes no change."
 8. THE build SHALL add to README.md the sentence "The cemetery puts the graves to fix first in front: Possessed, then Dead, Haunted and Restless, then by advisory severity and reach.", fixed word for word on 26 November 2026, and the Claim registry SHALL rest the Tour's first step (13.3) and the Legend's fix order line (13.1) on it.
 
 ### Requirement 19: A little mischief, never in the way
 
 **User Story:** As a first visitor, I want the cemetery to make me smile once or twice, and still know what to tap next.
 
-Added on 26 November 2026 by the owner after the build started, from the UX judge's published judging criteria: "Scare me, then make it easy. I want an interface with a little mischief in it, like a ghost that guides me or an error message that makes me laugh. If I smile and still know what to tap next, you've won me over." Every line is listed in design.md C16 so the owner can read it before the build ends.
+Added on 26 November 2026, after the build started, from the UX judge's published judging criteria: "Scare me, then make it easy. I want an interface with a little mischief in it, like a ghost that guides me or an error message that makes me laugh. If I smile and still know what to tap next, you've won me over." Every line is listed in design.md C16 so it can be read before the build ends.
 
 #### Acceptance Criteria
 

@@ -17,7 +17,7 @@ It has two parts:
 
 This spec traces to R-UI-5 ("readable without the legend by a first-time viewer"), R-UI-6 and R-UI-7 of docs/requirements.md section 5.8, and to the cemetery-undead, cemetery-undead-2 and cemetery-undead-fixes specs. It changes no state rule, no API field, no evidence field and no product requirement.
 
-Paths: this spec changes `packages/web`, the README section "Try it in two minutes" only (lane 2 owns the rest of the README, lane 3 the section "Built with Kiro"), `docs/cemetery.png`, `docs/replay-axios.png`, `.kiro/steering/web.md` and `.kiro/specs/judge-path`. It adds no dependency. Every date it writes is 25 Nov 2026 (UTC) unless it is a fact from a source.
+Paths: this spec changes `packages/web`, the README section "Try it in two minutes" only, `docs/cemetery.png`, `docs/replay-axios.png`, `.kiro/steering/web.md` and `.kiro/specs/judge-path`. It adds no dependency. Every date it writes is 25 Nov 2026 (UTC) unless it is a fact from a source.
 
 ## Glossary
 

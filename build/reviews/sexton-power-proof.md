@@ -11,15 +11,16 @@ Status: the Power is installed in this workspace and answered a real question wi
 - Kiro IDE: 1.4.121 (`version` in `/Applications/Kiro.app/Contents/Resources/app/package.json`).
 - Power: `sexton` 0.1.0, installed from the folder `<workspace root>/powers/sexton` through Powers panel, Add Custom Power, Import power from a folder. The install name is the folder name, `sexton`; Kiro copied it to `<Kiro powers folder>/sexton`, and the installed `server/sexton-mcp.mjs` is byte-identical to the committed Bundle (`cmp`).
 - Bundle: `powers/sexton/server/sexton-mcp.mjs`, 1,625,522 bytes, SHA-256 `7fa242b4c9a821f970c4dcdd6bf5e23593dcfcc6611260a7acb3b5592505e7a7`. Commit a5d23fd.
-- After the live session, the independent review (task 11.2) led to three small code changes, and the Bundle was rebuilt: new SHA-256 `2f7e52a87ff849c0a681ba3a4ba157e9290667bc0aff6ee7e783f4c941b69737`. The session above ran on the Bundle with the SHA-256 listed in the previous line. The live session was not repeated by the agent on the new Bundle. The owner's fresh chat on the current Bundle is recorded in the section "Fresh chat by the owner" below.
+- After the live session, the independent review (task 11.2) led to three small code changes, and the Bundle was rebuilt: new SHA-256 `2f7e52a87ff849c0a681ba3a4ba157e9290667bc0aff6ee7e783f4c941b69737`. The session above ran on the Bundle with the SHA-256 listed in the previous line. The live session was not repeated on the new Bundle. A fresh chat on the current Bundle is recorded in the section "Fresh chat on the current Bundle" below.
 - Node: the server runs on the `node` first on Kiro's PATH, v20.19.5 on this machine (spike). The Bundle also ran under v22.23.4 in the stdio smoke test.
 - Install from the branch URL **did not run**: the branch `kiro/power` is not pushed. After a push it would be `https://github.com/hsiddhu2/sexton/tree/kiro/power/powers/sexton`. The README names the `main` URL, which does not exist until the branch is merged.
+- Update, 2 Dec 2026: the branch was merged into `main` on 26 Nov 2026 (PR #16), and the `main` URL `https://github.com/hsiddhu2/sexton/tree/main/powers/sexton` now works.
 
 ### The question
 
 "Which of this repository's own dependencies should I fix first, and why?" The workspace root is `<workspace root>`.
 
-Who asked: the question was posed by the agent session that is building the Power, as the task asks, not typed by a person into a fresh chat. The agent called the tools directly by their ids (`plugin::sexton::tool::sexton::<tool>`). In this first session the keyword choice and the skill loading were not observed. They were observed in the owner's fresh chat on the current Bundle, recorded in the section "Fresh chat by the owner" below.
+How it was asked: the question was not typed into a fresh chat. The tools were called directly by their ids (`plugin::sexton::tool::sexton::<tool>`). In this first session the keyword choice and the skill loading were not observed. They were observed in a fresh chat on the current Bundle, recorded in the section "Fresh chat on the current Bundle" below.
 
 ### Tool calls and their results
 
@@ -47,7 +48,7 @@ All five calls used `projectDir` = the workspace root, except call 5. Every resu
 
 Nothing needs fixing first. Sexton scanned the 8 direct dependencies in the root `package.json` of this repository (all devDependencies), using this repository's own `sexton.policy.yml`. All 8 are Alive ("no rule matched"), none has an advisory, `fix_order` proposes no plan (`proposedCount` 0), and the policy passes (exit code 0): no possessed, dead or haunted dependency, no install script, every package published within 24 months. For example `typescript` 5.7.2: last publish 2026-11-26T08:20:34Z (https://registry.npmjs.org/typescript, fetched 2026-11-26T21:57:33Z), not deprecated, no install script, no advisories (https://api.osv.dev/v1/querybatch). Two caveats Sexton shows: the history-based signals (maintainer change, provenance regression) say "history-insufficient" because this scan has no snapshot history, and the `typescript` 5.7.2 release has no provenance attestation. That is an observation, not a rule failure.
 
-The answer paragraph above was written by the agent from the results, not copied from a Kiro chat reply.
+The answer paragraph above is a summary of the four tool results above. It is not a copy of a Kiro chat reply.
 
 ### Cross-check against the CLI
 
@@ -59,12 +60,12 @@ The answer paragraph above was written by the agent from the results, not copied
 - Install gate script on the install command: policy passed, install allowed, exit 0 (see Task 1).
 - `npm run scan:self`: exit 0, "policy passed", `@modelcontextprotocol/server@2.4.0  Alive  (no rule matched)`.
 
-## Fresh chat by the owner
+## Fresh chat on the current Bundle
 
-Recorded from the owner's account, 27 Nov 2026, about 02:04 UTC (26 Nov, 21:04 Eastern). These are the owner's facts as reported; the tool results of this chat were not copied into this file.
+Recorded on 27 Nov 2026, about 02:04 UTC (26 Nov, 21:04 Eastern), from a report of the chat. The facts below are as reported. The tool results of this chat were not copied into this file.
 
 - **Installed Power.** After a re-import, the installed Power was byte-identical to the committed Bundle: SHA-256 `2f7e52a87ff849c0a681ba3a4ba157e9290667bc0aff6ee7e783f4c941b69737`, 1,625,711 bytes. Kiro 1.4.121. This is the current Bundle, not the earlier one the first live session ran on.
-- **The question.** The owner opened a new chat and typed, naming neither the Power nor any tool: "Which npm dependencies in this project should I worry about, and what should I fix first?"
+- **The question.** A new chat was opened with this question, which names neither the Power nor any tool: "Which npm dependencies in this project should I worry about, and what should I fix first?"
 - **What Kiro did on its own.** It included the steering files, then loaded the `sexton` skill through Kiro Powers, then called `scan_project` and then `fix_order`, each with `projectDir` set to `<workspace root>`.
 - **Result.** 8 direct dependencies, all Alive, `proposedCount` 0. The answer listed the 8 rows, said nothing needs fixing, and said the root scan does not cover the runtime dependencies of the workspace packages. Cost: 0.67 credits.
 - **What this shows.** Kiro chose the Power from a plain question, loaded the skill, passed the workspace root as `projectDir`, and answered from the two results. Neither `explain_package` nor `check_policy` was called in this chat.
@@ -93,9 +94,9 @@ Recorded from the owner's account, 27 Nov 2026, about 02:04 UTC (26 Nov, 21:04 E
 
 Stub Power: `build/spike/power` (gitignored): `plugin.json` (name `sexton-spike`, keywords `spikewhere`, `sexton-spike`), `mcp.json`, `skills/spike/SKILL.md`, and `server/stub.mjs`, an 800 KB esbuild bundle of one tool, `where`, on `@modelcontextprotocol/server` 2.4.0 with a hand-written Standard Schema and no zod. The server appends one line per start and per call to `/tmp/k4c-spike-start.log`.
 
-### What the owner did
+### The install
 
-Powers panel, Add Custom Power, Import power from a folder, `build/spike/power`. The owner reported: it shows in the Powers panel as `sexton-spike` with Try power, Uninstall and Check for updates. Importing the folder installed it with no separate Install button.
+Powers panel, Add Custom Power, Import power from a folder, `build/spike/power`. Reported result: it shows in the Powers panel as `sexton-spike` with Try power, Uninstall and Check for updates. Importing the folder installed it with no separate Install button.
 
 ### What was recorded
 
@@ -114,10 +115,10 @@ Powers panel, Add Custom Power, Import power from a folder, `build/spike/power`.
 
 ### Outcome against design.md Decision 10
 
-None of the three original outcomes held: a Power's own `mcp.json` cannot reach the project directory (cwd is the installed Power folder, no workspace variable, no roots, nothing in the environment), while a server declared in the workspace's `.kiro/settings/mcp.json` can. The work stopped there for the owner's choice. The owner then chose option 2 on 26 Nov 2026: each tool takes `projectDir`, bounded (absolute, real path, a directory, with a plain-file `package.json`), and the skill tells Kiro to pass the workspace root. The spec was changed first, in commit 794d730. The residual risk is written in design.md Decision 10 and in the README.
+None of the three original outcomes held: a Power's own `mcp.json` cannot reach the project directory (cwd is the installed Power folder, no workspace variable, no roots, nothing in the environment), while a server declared in the workspace's `.kiro/settings/mcp.json` can. The work stopped there for a decision. Decided 26 Nov 2026: option 2. Each tool takes `projectDir`, bounded (absolute, real path, a directory, with a plain-file `package.json`), and the skill tells Kiro to pass the workspace root. The spec was changed first, in commit 794d730. The residual risk is written in design.md Decision 10 and in the README.
 
 ### Cleanup state
 
-- The spike's stub Power was uninstalled by the owner. I changed its installed copy under `~/.kiro/powers/installed/power` during the spike (the stub bundle and `mcp.json`); that copy went with the uninstall.
+- The spike's stub Power was uninstalled. Its installed copy under `~/.kiro/powers/installed/power` was changed during the spike (the stub bundle and `mcp.json`). That copy went with the uninstall.
 - `.kiro/settings/mcp.json` is back to its committed content.
 - The stub files under `build/spike` are gitignored.

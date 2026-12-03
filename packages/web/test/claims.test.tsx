@@ -159,7 +159,7 @@ describe("Feature: clean-site, Property 9: Claims rest on README.md", () => {
     for (const text of [
       "The hosted site needs no sign-in and never asks for a GitHub password.",
       "Sexton reads a repository's package.json and package-lock.json at its root.",
-      "Sexton proposes a bump only to a version that passes its checks; otherwise it proposes no change.",
+      "Sexton proposes a bump only to a version that passes its checks. Otherwise it proposes no change.",
     ])
       expect(README).toContain(text);
   });

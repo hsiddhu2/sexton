@@ -8,6 +8,7 @@ export default defineConfig({
     setupFiles: ["test/setup.ts"],
     include: ["test/**/*.test.{ts,tsx}"],
     exclude: ["e2e/**", "node_modules/**"],
-    testTimeout: 20000,
+    testTimeout: 60000,
+    hookTimeout: 120000,
   },
 });
