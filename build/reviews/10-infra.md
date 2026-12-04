@@ -561,3 +561,85 @@ The demo repository's pull requests #1 and #2 were open before and after. None w
 | Link preview tags | `og:image` and `twitter:image` point at `/cemetery.png` |
 
 Every page above, the demo data and the replay data answered 200 with `no-cache`.
+
+## Deploy 8: the hosted site from main at 20c8b58, us-east-1, 4 Dec 2026
+
+Run by the runbook, build/infra/10-deploy.md, after the deploy word was given for this one deploy. Stage dev. The commit was checked out detached. The work folder was directly under `/tmp`. The account ID and the alarm email are not recorded here.
+
+Commit: `20c8b58c2d7ffe72369eb970afb1b83e3e13e439`, the merge of the documentation and test updates (PR #28) on top of the merge of release 0.1.1 (PR #27). It equalled `origin/main` after a fresh fetch. CI run 47215864995 succeeded on every job: gates on ubuntu-latest and macos-latest, e2e, self-scan and infra.
+
+### Preconditions
+
+All pass:
+
+| Check | Result |
+|---|---|
+| Gates | typecheck, lint and test exit 0. Tests: action 12, api 312, cli 74, engine 1207, mcp 91, web 837, infra 75 |
+| Engine build | exit 0 |
+| Web build with `VITE_SEXTON_API=/api` | exit 0. The bundle check found 16 files clean |
+| `cdk synth --strict` | exit 0, no warnings. 5 resources in Data, 48 in Edge |
+| Bundle load | All 3 handlers print `ok` |
+| CDKToolkit | `CREATE_COMPLETE` |
+| Unreserved concurrency | 977 |
+
+### Diff as deployed
+
+From `cdk diff --method template`:
+
+- SextonData-dev: "There were no differences".
+- SextonEdge-dev: the code key of `ScanFunction`, `RemediateFunction` and `SnapshotterFunction`, and the source object key of the web deployment custom resource. The functions changed because the engine changed in release 0.1.1. The web files changed too.
+- No role, policy statement, security setting, WAF rule, table, secret or distribution behaviour changed. No approval was asked for.
+
+PR #28 changed the wording of the `AwsSolutions-SMG4` reason in `infra/lib/nag-suppressions.ts`. That reason is not written into any template. Neither the deployed Data template nor the new one holds it. So the diff cannot show it, and nothing was deployed for it.
+
+### Stacks
+
+| Stack | Result | Time |
+|---|---|---|
+| SextonData-dev | "no changes" | 3 s |
+| SextonEdge-dev | UPDATE_COMPLETE, finished 10:12:02 UTC | 87 s, of which 55 s in CloudFormation |
+
+`AlarmEmail` was not passed. The stack kept its previous value.
+
+### Smoke checks
+
+CloudFront URL: https://de1giv8lj8sfh.cloudfront.net
+
+| # | Check | Result | Time |
+|---|---|---|---|
+| 1 | The URL serves the site | 200, title "Sexton: find the dependencies that will hurt you" | |
+| 2 | Security headers | HSTS `max-age=63072000`, CSP, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` | |
+| 3 | Cold scan of expressjs/express | 200. Body keys `actions`, `policy`, `pullRequests`, `remediations`, `report`, `timelines` | 8.30 s |
+| 4 | Warm scan | 200 | 4.71 s |
+| 5 | Request ID | `x-sexton-request-id` present | |
+| 6 | Direct function URL | 403 | |
+| 7 | Snapshotter invoke | `{"listed":79,"snapshotted":79,"failed":0,"deferred":0}`, `snap#body-parser` Count 21 | 11 s |
+| 8 | Snapshotter metrics | `SnapshotterFailed`, `SnapshotterDeferred`, `SnapshotterError`, plus `ScanErrors5xx` | |
+| 9 | WAF 429 on a burst | The burst of 130 got 400 on every request. The second round of 30, one every 2 s, got 11 × 400, then 19 × 429 with `{"code":"rate-limited",...}`. Checks 12 to 19 waited 5 minutes after the second round. A probe then got 400 | |
+| 10 | Correlation ID in logs | 251 of 681 scan log lines carry `correlationId`. The warm scan's `x-amz-cf-id` appears in 8 lines and equals its `x-sexton-request-id` | |
+| 11 | No alarm firing | None in ALARM, after the burst too. At the end all five alarms were OK | |
+| 12 | Express remediations | `2 false true` | |
+| 13 | Evidence commit | `43fca52d28a422c8be48fd489cbd4f2d6152bab6`. The pack names engine version `0.2.1` | |
+| 14 | Demo scan offers pull requests | `{"remediate":true}`. Plans: node-sass migrate proposed, uuid bump proposed, left-pad and request bump with no safe version | |
+| 15 | Remediate node-sass | Pull request #1 was confirmed open first. 200, `{"status":"existing","prUrl":"https://github.com/hsiddhu2/sexton-demo/pull/1"}` | |
+| 16 | The same POST again | 200, `existing`, the same URL | |
+| 17 | Another repository | 422, `"code":"repository-not-allowed"` | |
+| 18 | Demo evidence log | `"available":true` with two entries: node-sass `pull/1` and the uuid bump `pull/2`, both from 22 Nov 2026 | |
+| 19 | No GitHub detail in the logs | 8 api.github.com lines, each with `"path":""`. The count of demo, token and pull paths is 0 | |
+| 20 | Cache-Control | exit 0. `/`, `/index.html`, `/demo/scan.json` and `/replay/axios.json` PASS with `no-cache`. `/assets/index-BX1faP-2.js` PASS with `public, max-age=31536000, immutable`. INFO: `/sexton-cache-check-fallback` and `/assets/sexton-cache-check-missing.js` are both 200 with `no-cache` | |
+| 21 | The site's addresses | `/`, `/cemetery`, `/scan?repo=hsiddhu2/sexton-demo`, `/?replay=axios` and `/?repo=hsiddhu2/sexton-demo` are 200 `text/html`. `/cemetery.png`, `/replay-axios.png` and `/replay-keyv.png` are 200 `image/png` | |
+
+The demo repository's pull requests #1 and #2 were open before and after. None was opened, closed or reopened.
+
+### Live checks
+
+In a headless browser:
+
+| Check | Result |
+|---|---|
+| Home page | Loads with the Overview and Cemetery tabs. It shows the new line "Most property tests check the rules on 100 to 1,000 random cases each." |
+| Scan box hint at 1440 px | Not cut off. "owner/name", 88 px in a text area of 277 px without its padding |
+| Scan box hint at 390 px | Not cut off. "owner/name", 88 px in a text area of 143 px without its padding. The page is 390 px wide, with no sideways scroll |
+| `/scan?repo=hsiddhu2/sexton-demo` | No `/api/` request before the button. One press sent exactly one request to `/api/scan`. 200 in 5.7 s. 10 packages: 4 Dead, 1 Restless, 5 Alive. All 120 signals available. The cemetery shows the graves |
+| `/cemetery?replay=axios` and `/cemetery?replay=keyv` | "Watch the axios attack unfold" and "Watch the keyv attack unfold" |
+| `/cemetery.png`, `/replay-axios.png`, `/replay-keyv.png` | Each is a 1440 × 900 picture |
